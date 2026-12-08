@@ -46,6 +46,7 @@ description: Full feature list for Photolog — a native macOS app for creating 
 - **Curation filename visibility** — each curation thumbnail shows the source filename so large selections can be verified without opening every photo preview
 - **Curation filename stability** — curation thumbnails use filenames captured during ingestion instead of querying Photos resources during SwiftUI rendering
 - **Spacebar curation selection** — press Space in the curation grid or preview window to select or unselect the focused photo while reviewing an event
+- **Deselect event photos** — clear all selected photos in the current event from the curation action bar
 - **Event rename** — double-click or use the Rename button to give events meaningful names (e.g. "Sunrise hike")
 - **Create posts from curation** — exports selected photos to the configured static images directory, opens a separate post editor window with image refs preloaded, uses the event's displayed capture-local day for the post filename prefix, and keeps the curation workspace open for repeated post creation
 - **Curation image subpaths** — curated-photo posts and photo-only exports write selected images and markdown URLs under the configured Static image subpath template such as `YYYY/MM`
@@ -105,7 +106,8 @@ description: Full feature list for Photolog — a native macOS app for creating 
 ## Publishing
 
 - **Save to local Hugo repo** — writes `YYYY-MM-DD-slug.md` and copies images to the configured static directory
-- **Auto git commit on Save** — per-profile toggle; runs `git add -A && git commit && git push` in the blog root after each successful Save; commit message template supports `{{title}}`; success/error shown inline in the editor footer
+- **Auto git commit on Save** — per-profile toggle; runs `git add -A && git commit && git push` in the blog root after each successful Save; commit message template supports `{{title}}`; errors are shown in the editor footer
+- **Post save completion** — separate post editor windows close after Save and any configured Git push succeed; the main editor shows a confirmation
 - **Preview current draft** — Preview saves locally without git automation, starts the configured Hugo server if needed, and opens the saved post in the browser
 
 ---

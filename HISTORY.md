@@ -4,6 +4,9 @@
 
 ## Released
 
+### v1.21.61
+- Post publishing workflow — separate editor windows close after a successful save and optional Git push, and the curation action bar can deselect all photos in the current event
+
 ### v1.21.60
 - Photo date range window sizing — the quick-pick date range picker is more compact now that Recent Posts is a menu, reducing empty headroom above and below the form
 

@@ -17,7 +17,7 @@ Drag photos from Photos.app or Finder, write a post in the split-view editor, an
 - **EXIF timezone preservation** — photo curation and drag-and-drop import share the same EXIF parser for separated offsets, subsecond fields, and inline timezone offsets; curation prefers original/base Photos resources, shows selected-event timestamp and date-filter diagnostics, uses original metadata GPS as a fallback when PhotoKit omits location, trusts camera-local EXIF time when GPS is absent, supports a manual UTC offset for no-GPS/no-timezone Photos, and falls back to Photos' own date only when EXIF is missing or GPS-assumed EXIF conflicts with Photos
 - **Camera model display** — curation thumbnails and detail views show the parsed camera make/model immediately after each photo timestamp
 - **Autosaved post drafts** — separate editor-window drafts persist unsaved post metadata and selected photo references so the latest draft can be resumed after restart or update
-- **Post save confirmation** — successful Save keeps the editor open and shows a dismissible auto-hiding confirmation instead of replacing the editor with a missing-draft message
+- **Post save completion** — separate editor windows close after a successful Save and optional Git push; the main editor shows a dismissible confirmation
 - **Split-view post editor** — markdown editor on the left, with a right-side panel that switches between live text+image Preview and Revise writing checks
 - **Revise writing panel** — run grouped local writing checks for Korean spelling corrections, repeated words, long sentences, and missing image alt text, then apply or ignore individual suggestions
 - **Preview filename captions** — the post editor preview shows each media filename below its rendered image or video placeholder for editing reference only
@@ -54,6 +54,7 @@ Drag photos from Photos.app or Finder, write a post in the split-view editor, an
 - **Street-level curation locations** — GPS photo labels prefer landmarks, street names, neighborhoods, city, and state when Apple reverse geocoding provides them
 - **Photos-only curation export** — `⌘E` exports selected event photos without creating a post, applying blog resize/EXIF settings and prompting for a blog only when configured resize caps differ
 - **Spacebar curation selection** — press Space in the curation grid or preview window to select or unselect the focused photo
+- **Deselect event photos** — clear the current event's photo selection from the curation action bar
 - **Capture-local event ordering** — curation clusters and displays event photo ranges with the same capture-local time order shown in the UI
 - **Stable Photos date picker** — the Photos-library date range window keeps no-location timezone controls visible so helper text is not hidden behind an expanding Advanced section
 - **Photo date quick picks** — the compact Photos-library date range window shows Recent Posts as a drop-down menu beside Recent Photo Browses, so a post date or previous browse range can fill the date fields

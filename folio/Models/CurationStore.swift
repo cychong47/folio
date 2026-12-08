@@ -348,9 +348,15 @@ class CurationStore: ObservableObject {
 
     func selectAll() {
         guard clusters.indices.contains(selectedClusterIndex) else { return }
-        let allSelected = clusters[selectedClusterIndex].assets.allSatisfy(\.isSelected)
         for i in clusters[selectedClusterIndex].assets.indices {
-            clusters[selectedClusterIndex].assets[i].isSelected = !allSelected
+            clusters[selectedClusterIndex].assets[i].isSelected = true
+        }
+    }
+
+    func deselectAll() {
+        guard clusters.indices.contains(selectedClusterIndex) else { return }
+        for i in clusters[selectedClusterIndex].assets.indices {
+            clusters[selectedClusterIndex].assets[i].isSelected = false
         }
     }
 

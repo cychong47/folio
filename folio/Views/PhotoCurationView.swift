@@ -467,6 +467,9 @@ private struct CurationGridPanel: View {
                 HStack(spacing: 12) {
                     Button("Select All") { store.selectAll() }
                         .font(.caption)
+                    Button("Deselect") { store.deselectAll() }
+                        .font(.caption)
+                        .disabled(cluster.selectedCount == 0)
                     Text("\(cluster.selectedCount) of \(cluster.totalCount) selected")
                         .font(.caption)
                         .foregroundStyle(.secondary)

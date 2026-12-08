@@ -26,7 +26,7 @@ struct PostEditorWindowView: View {
     @Environment(\.dismiss) private var dismiss
 
     var body: some View {
-        PostEditorView()
+        PostEditorView(onSaveSuccess: { dismiss() })
             .environmentObject(draft)
             .onChange(of: draft.isEmpty) { isEmpty in
                 guard PostEditorDraftLifecycle.shouldRemoveDraft(

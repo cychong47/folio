@@ -66,6 +66,7 @@ private final class FileWatcher: ObservableObject {
 struct PostEditorView: View {
     @EnvironmentObject var settings: AppSettings
     @EnvironmentObject var pendingPost: PendingPost
+    var onSaveSuccess: (() -> Void)? = nil
 
     @StateObject private var hugoServer = HugoServerManager()
     @StateObject private var fileWatcher = FileWatcher()
@@ -880,7 +881,7 @@ struct PostEditorView: View {
                 .font(.callout)
             Button("Save") {
                 guard save() else { return }
-                showSavedConfirmation()
+                if onSaveSuccess == nil { showSavedConfirmation() }
             }
                 .buttonStyle(.borderedProminent)
                 .tint(Theme.accent)
@@ -1106,12 +1107,15 @@ struct PostEditorView: View {
                         case .success:
                             gitStatus = "Committed & pushed"
                             gitSuccess = true
+                            onSaveSuccess?()
                         case .failure(let err):
                             gitStatus = err.localizedDescription
                             gitSuccess = false
                         }
                     }
                 }
+            } else if runGitAutomation {
+                onSaveSuccess?()
             }
             return true
         } catch {
