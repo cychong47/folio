@@ -21,10 +21,37 @@ struct SettingsView: View {
             AppearanceTab()
                 .tabItem { Label("Appearance", systemImage: "paintpalette") }
 
+            RemoteAccessTab()
+                .tabItem { Label("Remote", systemImage: "ipad") }
+
             UpdatesTab()
                 .tabItem { Label("Updates", systemImage: "arrow.down.circle") }
         }
         .frame(width: 740, height: 560)
+    }
+}
+
+private struct RemoteAccessTab: View {
+    @EnvironmentObject private var settings: AppSettings
+    @EnvironmentObject private var drafts: PostDraftStore
+    @EnvironmentObject private var service: RemoteCurationService
+
+    var body: some View {
+        VStack(alignment: .leading, spacing: 16) {
+            Text("iPad access").font(.title2)
+            Text("Run Photo Story while using the iPad. Access is through Tailscale Serve.")
+            Text("Status: \(service.status)")
+            if !service.accessCode.isEmpty {
+                Text("Access code").font(.headline)
+                Text(service.accessCode).textSelection(.enabled).font(.system(.body, design: .monospaced))
+                Text("On the Mac, run: tailscale serve --bg http://127.0.0.1:8768")
+                    .textSelection(.enabled)
+                Button("Stop service") { service.stop() }
+            } else {
+                Button("Start service") { service.start(settings: settings, drafts: drafts) }
+            }
+            Spacer()
+        }.padding(24).frame(maxWidth: .infinity, maxHeight: .infinity, alignment: .topLeading)
     }
 }
 

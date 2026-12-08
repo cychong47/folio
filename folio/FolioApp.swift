@@ -7,6 +7,7 @@ struct FolioApp: App {
     @StateObject private var pendingPost = PendingPost()
     @StateObject private var postDraftStore = PostDraftStore()
     @StateObject private var updateChecker = UpdateChecker()
+    @StateObject private var remoteService = RemoteCurationService()
 
     private var preferredScheme: ColorScheme? {
         switch settings.appTheme {
@@ -76,6 +77,8 @@ struct FolioApp: App {
             SettingsView()
                 .environmentObject(settings)
                 .environmentObject(updateChecker)
+                .environmentObject(postDraftStore)
+                .environmentObject(remoteService)
                 .preferredColorScheme(preferredScheme)
         }
         .commands {

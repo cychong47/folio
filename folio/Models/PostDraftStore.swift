@@ -1,4 +1,5 @@
 import Foundation
+import CryptoKit
 
 final class PostDraftStore: ObservableObject {
     @Published private var drafts: [UUID: PendingPost] = [:]
@@ -72,6 +73,47 @@ final class PostDraftStore: ObservableObject {
 
     func draft(for id: UUID) -> PendingPost? {
         drafts[id]
+    }
+
+    struct RemoteDraft: Codable, Equatable {
+        let id: UUID
+        let title: String
+        let markdown: String
+        let revision: String
+    }
+
+    enum RemoteUpdateResult: Equatable {
+        case saved(RemoteDraft)
+        case conflict
+        case missing
+    }
+
+    var remoteDrafts: [RemoteDraft] {
+        drafts.keys.compactMap { remoteDraft(for: $0) }
+            .sorted { (updatedAt[$0.id] ?? .distantPast) > (updatedAt[$1.id] ?? .distantPast) }
+    }
+
+    func remoteDraft(for id: UUID) -> RemoteDraft? {
+        guard let post = drafts[id], let revision = Self.revision(for: post) else { return nil }
+        return RemoteDraft(id: id, title: post.title, markdown: post.markdownBody, revision: revision)
+    }
+
+    func updateRemoteDraft(_ id: UUID, revision: String, title: String, markdown: String) -> RemoteUpdateResult {
+        guard let post = drafts[id] else { return .missing }
+        guard Self.revision(for: post) == revision else { return .conflict }
+        if post.title != title { post.slug = SlugGenerator.slugify(title) }
+        post.title = title
+        post.markdownBody = markdown
+        saveDraft(id)
+        guard let updated = remoteDraft(for: id) else { return .missing }
+        return .saved(updated)
+    }
+
+    private static func revision(for post: PendingPost) -> String? {
+        let encoder = JSONEncoder()
+        encoder.outputFormatting = [.sortedKeys]
+        guard let data = try? encoder.encode(PendingPostSnapshot(post: post)) else { return nil }
+        return SHA256.hash(data: data).map { String(format: "%02x", $0) }.joined()
     }
 
     func replaceDraft(_ id: UUID, with post: PendingPost) {

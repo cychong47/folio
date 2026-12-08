@@ -107,8 +107,8 @@ class AppSettings: ObservableObject {
 
     // MARK: - Init
 
-    init() {
-        guard let defaults = UserDefaults(suiteName: Constants.appGroupID) else {
+    init(defaults suppliedDefaults: UserDefaults? = nil) {
+        guard let defaults = suppliedDefaults ?? UserDefaults(suiteName: Constants.appGroupID) else {
             fatalError("Cannot access App Group UserDefaults: \(Constants.appGroupID)")
         }
         self.defaults = defaults

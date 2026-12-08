@@ -4,6 +4,9 @@
 
 ## Released
 
+### v1.21.63
+- iPad photo curation — browse Mac Photos events over Tailscale, select photos, and create and edit shared post drafts
+
 ### v1.21.62
 - Posts from multiple events — select photos across curation events and create one post with sections in event order; the action bar shows the total and clears all selections
 

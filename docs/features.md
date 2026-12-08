@@ -34,6 +34,7 @@ description: Full feature list for Photolog — a native macOS app for creating 
 
 ## Photo Curation
 
+- **iPad remote curation** — use a private Tailscale connection to browse events from the Mac Photos library, select photos, and create or edit shared post drafts
 - **Photo Curation Workspace** — open a vacation photo folder with `⌘K`; photos are auto-grouped into timed events using centroid-anchored spatio-temporal clustering (90-minute temporal gap, 500-metre movement from the event center, or 4-hour event span triggers a new event)
 - **Capture-local date filtering** — Photos-library date ranges prefer original/base asset resources and match the capture-local day shown in curation, using separated EXIF offsets, subsecond EXIF fields, inline EXIF offsets, GPS-derived timezones from PhotoKit or original metadata, manual UTC offsets for no-GPS/no-timezone Photos when selected, camera-local EXIF time when GPS is absent, or Photos' own date when EXIF is missing so previous-day and next-day timezone offsets do not leak into the selected day
 - **Curation metadata diagnostics** — the curation sidebar follows the selected event and shows the Photos resource, parsed EXIF timestamp, timezone, selected date range, computed capture day, and final filter decision used for that scan row, making Photos-library metadata mismatches visible without leaving the app

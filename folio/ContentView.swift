@@ -34,7 +34,7 @@ struct ContentView: View {
                 PostListView(
                     onBack: { browsing = false },
                     onSelect: { summary in
-                        let photos = resolvedPhotos(from: summary.bodyText, postDate: summary.date)
+                        let photos = Self.resolvedPhotos(from: summary.bodyText, postDate: summary.date, settings: settings)
                         let draftID = postDraftStore.createDraft(from: summary, photos: photos)
                         openWindow(id: "post-editor", value: draftID)
                     }
@@ -44,7 +44,7 @@ struct ContentView: View {
                     store: curationStore,
                     onBack: { curating = false },
                     onCreatePost: { markdown, date in
-                        let photos = resolvedPhotos(from: markdown, postDate: date)
+                        let photos = Self.resolvedPhotos(from: markdown, postDate: date, settings: settings)
                         let draftID = postDraftStore.createDraft(markdown: markdown, date: date, photos: photos)
                         openWindow(id: "post-editor", value: draftID)
                     }
@@ -185,7 +185,7 @@ struct ContentView: View {
 
     /// Parses image references from markdown body and resolves them to ExportedPhoto instances
     /// pointing at files already on disk in staticImagesPath.
-    private func resolvedPhotos(from body: String, postDate: Date) -> [ExportedPhoto] {
+    static func resolvedPhotos(from body: String, postDate: Date, settings: AppSettings) -> [ExportedPhoto] {
         let pattern = #"!\[.*?\]\(([^)]+)\)"#
         guard let regex = try? NSRegularExpression(pattern: pattern) else { return [] }
         let staticBase = URL(fileURLWithPath: settings.staticImagesPath)

@@ -7,6 +7,8 @@ Drag photos from Photos.app or Finder, write a post in the split-view editor, an
 
 ## Features
 
+- **iPad remote curation** — access the running Mac app over Tailscale to browse photo events, select photos, and create and edit shared drafts
+
 - **Drag & drop from Photos.app or Finder** — uses `NSFilePromiseReceiver` to handle Photos.app drags
 - **Welcome action launcher** — the start window presents Drag Photos, New Post, Browse Posts, and Curate Photos as large icon tiles for faster first-step selection
 - **Compact welcome window** — the start window opens shorter around the large action tiles while work modes keep a roomier editor-sized minimum
@@ -151,6 +153,12 @@ rsync -av public/ user@server:/var/www/html/
 ```
 
 ---
+
+### iPad access over Tailscale
+
+Keep Photolog open on the Mac and grant it Photos access. In **Settings → Remote**, start the service and copy its access code. The service listens only on `127.0.0.1:8768`; on the Mac, run `tailscale serve --bg http://127.0.0.1:8768` to make it available on your private tailnet. Open the HTTPS address reported by Tailscale in Safari on the iPad and enter the access code. The code changes whenever the service restarts.
+
+Choose a date range, scan, select photos from one or more events, and create a draft. Edit its title and Markdown on the iPad or resume it in the Mac app. Creating a draft exports its selected photos using the active blog profile; final post saving and publishing are performed in the Mac app. A single shared web curation session is supported. The page reports service loss after it loads; if the Mac service is stopped before the first visit, Safari displays its own connection error. To disable the proxy, run `tailscale serve reset` (this also removes other Serve configuration, if any).
 
 ## Configuration Storage
 
