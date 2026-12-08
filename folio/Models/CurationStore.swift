@@ -15,6 +15,7 @@ class CurationStore: ObservableObject {
     @Published var isRenaming: Bool = false
     @Published var pendingRename: String = ""
     @Published var exportedMarkdown: String? = nil
+    @Published var exportedPostDate: Date? = nil
     @Published var isExporting: Bool = false
     @Published var exportError: String? = nil
     @Published var exportStatus: String? = nil
@@ -68,6 +69,14 @@ class CurationStore: ObservableObject {
     var activeCluster: EventCluster? {
         guard clusters.indices.contains(selectedClusterIndex) else { return nil }
         return clusters[selectedClusterIndex]
+    }
+
+    var selectedClusters: [EventCluster] {
+        clusters.filter { $0.selectedCount > 0 }.sorted { $0.displaySortDate < $1.displaySortDate }
+    }
+
+    var totalSelectedCount: Int {
+        clusters.reduce(0) { $0 + $1.selectedCount }
     }
 
     var visibleAssets: [CurationAsset] {
@@ -354,9 +363,10 @@ class CurationStore: ObservableObject {
     }
 
     func deselectAll() {
-        guard clusters.indices.contains(selectedClusterIndex) else { return }
-        for i in clusters[selectedClusterIndex].assets.indices {
-            clusters[selectedClusterIndex].assets[i].isSelected = false
+        for clusterIndex in clusters.indices {
+            for assetIndex in clusters[clusterIndex].assets.indices {
+                clusters[clusterIndex].assets[assetIndex].isSelected = false
+            }
         }
     }
 
@@ -544,15 +554,22 @@ class CurationStore: ObservableObject {
     }
 
     func export(profile: BlogProfile) async {
-        guard let cluster = activeCluster else { return }
+        let selected = selectedClusters
+        guard let first = selected.first else { return }
         isExporting = true
         exportError = nil
         exportStatus = nil
         exportedMarkdown = nil
+        exportedPostDate = nil
 
         do {
-            let result = try await exportSelectedAssets(from: cluster, to: profile, includeMarkdown: true)
-            exportedMarkdown = result.markdown
+            var sections: [String] = []
+            for cluster in selected {
+                let result = try await exportSelectedAssets(from: cluster, to: profile, includeMarkdown: true)
+                if let markdown = result.markdown { sections.append(markdown) }
+            }
+            exportedPostDate = first.postCreationDate()
+            exportedMarkdown = sections.joined(separator: "\n\n")
         } catch {
             exportError = error.localizedDescription
         }

@@ -4,6 +4,36 @@ import XCTest
 
 final class CurationStoreTests: XCTestCase {
     @MainActor
+    func testPostExportIncludesSelectionsFromMultipleEvents() async throws {
+        let directory = URL(fileURLWithPath: "/tmp", isDirectory: true).appendingPathComponent(UUID().uuidString)
+        try FileManager.default.createDirectory(at: directory, withIntermediateDirectories: true)
+        defer { try? FileManager.default.removeItem(at: directory) }
+        let firstURL = directory.appendingPathComponent("first.jpg")
+        let secondURL = directory.appendingPathComponent("second.jpg")
+        try Data("first".utf8).write(to: firstURL)
+        try Data("second".utf8).write(to: secondURL)
+        let firstDate = date(year: 2026, month: 3, day: 15)
+        let secondDate = firstDate.addingTimeInterval(86400)
+        let store = CurationStore()
+        store.clusters = [
+            EventCluster(name: "Second", assets: [CurationAsset(url: secondURL, timestamp: secondDate, pixelSize: .zero, isSelected: true)], startDate: secondDate, endDate: secondDate),
+            EventCluster(name: "First", assets: [CurationAsset(url: firstURL, timestamp: firstDate, pixelSize: .zero, isSelected: true)], startDate: firstDate, endDate: firstDate)
+        ]
+        let profile = BlogProfile(name: "Test", staticImagesPath: directory.appendingPathComponent("export").path, maxImageDimension: nil, stripEXIF: false)
+
+        await store.export(profile: profile)
+
+        let markdown = try XCTUnwrap(store.exportedMarkdown)
+        XCTAssertTrue(markdown.contains("first.jpg"))
+        XCTAssertTrue(markdown.contains("second.jpg"))
+        XCTAssertLessThan(try XCTUnwrap(markdown.range(of: "## First")?.lowerBound), try XCTUnwrap(markdown.range(of: "## Second")?.lowerBound))
+        XCTAssertEqual(store.exportedPostDate, store.clusters[1].postCreationDate())
+        XCTAssertEqual(store.totalSelectedCount, 2)
+        store.deselectAll()
+        XCTAssertEqual(store.totalSelectedCount, 0)
+    }
+
+    @MainActor
     func testToggleFocusedAssetSelectionUsesVisibleAssetOrder() {
         let store = CurationStore()
         let firstID = UUID()

@@ -46,16 +46,16 @@ description: Full feature list for Photolog — a native macOS app for creating 
 - **Curation filename visibility** — each curation thumbnail shows the source filename so large selections can be verified without opening every photo preview
 - **Curation filename stability** — curation thumbnails use filenames captured during ingestion instead of querying Photos resources during SwiftUI rendering
 - **Spacebar curation selection** — press Space in the curation grid or preview window to select or unselect the focused photo while reviewing an event
-- **Deselect event photos** — clear all selected photos in the current event from the curation action bar
+- **Posts from multiple events** — select photos across events, see the total in the action bar, and clear all event selections at once
 - **Event rename** — double-click or use the Rename button to give events meaningful names (e.g. "Sunrise hike")
-- **Create posts from curation** — exports selected photos to the configured static images directory, opens a separate post editor window with image refs preloaded, uses the event's displayed capture-local day for the post filename prefix, and keeps the curation workspace open for repeated post creation
+- **Create posts from curation** — exports selected photos across events to the configured static images directory, opens a separate editor with event sections in date order, uses the first selected event's displayed capture-local day for the post filename, and keeps curation open
 - **Curation image subpaths** — curated-photo posts and photo-only exports write selected images and markdown URLs under the configured Static image subpath template such as `YYYY/MM`
 - **Curation post save reliability** — posts created from already-exported curation photos save without deleting or recopying the selected image files
 - **Curation event switching stability** — thumbnail location lookups use a concurrency-safe geocode cache so switching between GPS-heavy events does not crash the app
 - **Date-range curation map** — map mode can switch between the selected event and every GPS-tagged photo in the loaded date range; selecting a range pin jumps back to the matching event photo
 - **Main editor draft recovery** — drag-and-drop and New Post drafts are autosaved so unfinished photo selections and markdown can be resumed after app restart or update
 - **Street-level curation locations** — GPS photo labels prefer landmarks, street names, neighborhoods, city, and state when Apple reverse geocoding provides them
-- **Photos-only curation export** — `⌘E` exports selected event photos without creating a post, applies the chosen blog profile's resize/EXIF settings, and prompts for a blog only when configured resize caps differ; `⌘N` creates a post from the same selection
+- **Photos-only curation export** — `⌘E` exports selected photos in the current event without creating a post, applies the chosen blog profile's resize/EXIF settings, and prompts for a blog only when configured resize caps differ; `⌘N` creates a post from selections across events
 - **Start screen return** — the curation toolbar's Start button returns to the welcome screen for drag-and-drop posts while preserving the loaded curation session, with Resume Curation kept separate from starting a new scan
 - **Editable date range** — the curation toolbar calendar action reopens the current Photos-library date range with explicit `yyyy-MM-dd` fields and the no-location timezone option, then rescans and reclusters photos after confirmation
 - **Photo date quick picks** — the compact Photos-library date range picker shows Recent Posts as a drop-down menu beside Recent Photo Browses, letting users fill the date fields from a known post date or restore a previous browse range

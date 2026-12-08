@@ -54,7 +54,7 @@ Drag photos from Photos.app or Finder, write a post in the split-view editor, an
 - **Street-level curation locations** — GPS photo labels prefer landmarks, street names, neighborhoods, city, and state when Apple reverse geocoding provides them
 - **Photos-only curation export** — `⌘E` exports selected event photos without creating a post, applying blog resize/EXIF settings and prompting for a blog only when configured resize caps differ
 - **Spacebar curation selection** — press Space in the curation grid or preview window to select or unselect the focused photo
-- **Deselect event photos** — clear the current event's photo selection from the curation action bar
+- **Posts from multiple events** — select photos in several events and create one post; the action bar shows the total and can clear all selections
 - **Capture-local event ordering** — curation clusters and displays event photo ranges with the same capture-local time order shown in the UI
 - **Stable Photos date picker** — the Photos-library date range window keeps no-location timezone controls visible so helper text is not hidden behind an expanding Advanced section
 - **Photo date quick picks** — the compact Photos-library date range window shows Recent Posts as a drop-down menu beside Recent Photo Browses, so a post date or previous browse range can fill the date fields

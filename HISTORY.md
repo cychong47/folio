@@ -4,6 +4,9 @@
 
 ## Released
 
+### v1.21.62
+- Posts from multiple events — select photos across curation events and create one post with sections in event order; the action bar shows the total and clears all selections
+
 ### v1.21.61
 - Post publishing workflow — separate editor windows close after a successful save and optional Git push, and the curation action bar can deselect all photos in the current event
 

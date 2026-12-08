@@ -156,7 +156,7 @@ struct PhotoCurationView: View {
                     Button(action: { Task { await createPostFromSelection() } }) {
                         Label("Create Post", systemImage: "square.and.pencil")
                     }
-                    .disabled(store.activeCluster?.selectedCount == 0 || store.isExporting)
+                    .disabled(store.totalSelectedCount == 0 || store.isExporting)
                     .keyboardShortcut("n", modifiers: .command)
                 }
             }
@@ -196,7 +196,7 @@ struct PhotoCurationView: View {
         }
         .sheet(item: Binding(
             get: { store.exportedMarkdown.map {
-                ExportResult(markdown: $0, date: store.activeCluster?.postCreationDate() ?? Date())
+                ExportResult(markdown: $0, date: store.exportedPostDate ?? Date())
             } },
             set: { if $0 == nil { store.exportedMarkdown = nil } }
         )) { result in
@@ -276,12 +276,11 @@ struct PhotoCurationView: View {
     }
 
     private func createPostFromSelection() async {
-        let date = store.activeCluster?.postCreationDate() ?? Date()
         await store.export(settings: settings)
         guard let markdown = store.exportedMarkdown else { return }
 
         if let onCreatePost {
-            onCreatePost(markdown, date)
+            onCreatePost(markdown, store.exportedPostDate ?? Date())
             store.exportedMarkdown = nil
         }
     }
@@ -467,10 +466,10 @@ private struct CurationGridPanel: View {
                 HStack(spacing: 12) {
                     Button("Select All") { store.selectAll() }
                         .font(.caption)
-                    Button("Deselect") { store.deselectAll() }
+                    Button("Deselect All") { store.deselectAll() }
                         .font(.caption)
-                        .disabled(cluster.selectedCount == 0)
-                    Text("\(cluster.selectedCount) of \(cluster.totalCount) selected")
+                        .disabled(store.totalSelectedCount == 0)
+                    Text("\(cluster.selectedCount) of \(cluster.totalCount) in event · \(store.totalSelectedCount) total selected")
                         .font(.caption)
                         .foregroundStyle(.secondary)
                     Button(action: onExportPhotos) {
@@ -484,7 +483,7 @@ private struct CurationGridPanel: View {
                             .font(.caption)
                     }
                     .buttonStyle(.borderedProminent)
-                    .disabled(cluster.selectedCount == 0 || store.isExporting)
+                    .disabled(store.totalSelectedCount == 0 || store.isExporting)
                     Spacer()
                     // Thumbnail size slider
                     HStack(spacing: 4) {
