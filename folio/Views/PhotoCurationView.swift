@@ -158,6 +158,8 @@ struct PhotoCurationView: View {
                     }
                     .disabled(store.totalSelectedCount == 0 || store.isExporting)
                     .keyboardShortcut("n", modifiers: .command)
+
+                    SettingsGearButton()
                 }
             }
         }

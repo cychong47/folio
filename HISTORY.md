@@ -4,6 +4,9 @@
 
 ## Released
 
+### v1.21.64
+- Settings access and remote sharing — open Settings from the main and curation windows, copy connection details, and serve iPad access under /photostory/
+
 ### v1.21.63
 - iPad photo curation — browse Mac Photos events over Tailscale, select photos, and create and edit shared post drafts
 

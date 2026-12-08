@@ -12,14 +12,16 @@ final class RemoteCurationService: ObservableObject {
     private var settings: AppSettings?
     private var drafts: PostDraftStore?
     private var busy = false
-    static let port: UInt16 = 8768
+    nonisolated static let port: UInt16 = 8768
+    private let listenPort: UInt16
 
     convenience init() {
         self.init(curation: CurationStore())
     }
 
-    init(curation: CurationStore) {
+    init(curation: CurationStore, port: UInt16 = RemoteCurationService.port) {
         self.curation = curation
+        self.listenPort = port
     }
 
     func start(settings: AppSettings, drafts: PostDraftStore) {
@@ -28,7 +30,7 @@ final class RemoteCurationService: ObservableObject {
         self.drafts = drafts
         accessCode = UUID().uuidString + UUID().uuidString
         do {
-            let server = try RemoteHTTPServer(port: Self.port) { [weak self] request, reply in
+            let server = try RemoteHTTPServer(port: listenPort) { [weak self] request, reply in
                 Task { @MainActor in
                     guard let self else { reply(.text(503, "Service stopped")); return }
                     await self.handle(request, reply: reply)

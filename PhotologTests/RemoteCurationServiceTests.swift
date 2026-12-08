@@ -19,7 +19,7 @@ final class RemoteCurationServiceTests: XCTestCase {
         try Data("test image".utf8).write(to: source)
         let photo = CurationAsset(url: source, filename: "test.jpg", timestamp: Date(), pixelSize: CGSize(width: 100, height: 100))
         curation.clusters = [EventCluster(name: "Test event", assets: [photo], startDate: photo.timestamp, endDate: photo.timestamp)]
-        let service = RemoteCurationService(curation: curation)
+        let service = RemoteCurationService(curation: curation, port: 18768)
         let drafts = PostDraftStore(storageURL: directory.appendingPathComponent("drafts.json"))
         let draftID = drafts.createDraft(markdown: "Original", date: Date(), photos: [])
         service.start(settings: settings, drafts: drafts)
@@ -28,7 +28,7 @@ final class RemoteCurationServiceTests: XCTestCase {
             try await Task.sleep(nanoseconds: 100_000_000)
         }
         XCTAssertEqual(service.status, "Running")
-        let url = URL(string: "http://127.0.0.1:8768/api/health")!
+        let url = URL(string: "http://127.0.0.1:18768/api/health")!
         var request = URLRequest(url: url)
         let (_, unauthorized) = try await URLSession.shared.data(for: request)
         XCTAssertEqual((unauthorized as? HTTPURLResponse)?.statusCode, 401)
@@ -36,22 +36,22 @@ final class RemoteCurationServiceTests: XCTestCase {
         let (data, authorized) = try await URLSession.shared.data(for: request)
         XCTAssertEqual((authorized as? HTTPURLResponse)?.statusCode, 200)
         XCTAssertEqual((try JSONSerialization.jsonObject(with: data) as? [String: Any])?["status"] as? String, "ok")
-        request.url = URL(string: "http://127.0.0.1:8768/api/events")!
+        request.url = URL(string: "http://127.0.0.1:18768/api/events")!
         let (eventsData, _) = try await URLSession.shared.data(for: request)
         let events = try XCTUnwrap((try JSONSerialization.jsonObject(with: eventsData) as? [String: Any])?["events"] as? [[String: Any]])
         XCTAssertEqual(events.first?["name"] as? String, "Test event")
-        request.url = URL(string: "http://127.0.0.1:8768/api/create")!
+        request.url = URL(string: "http://127.0.0.1:18768/api/create")!
         request.httpMethod = "POST"
         request.httpBody = Data("{}".utf8)
         let (_, noSelection) = try await URLSession.shared.data(for: request)
         XCTAssertEqual((noSelection as? HTTPURLResponse)?.statusCode, 400)
-        request.url = URL(string: "http://127.0.0.1:8768/api/select")!
+        request.url = URL(string: "http://127.0.0.1:18768/api/select")!
         request.httpMethod = "POST"
         request.httpBody = try JSONSerialization.data(withJSONObject: ["id": photo.id.uuidString, "selected": true])
         let (_, selection) = try await URLSession.shared.data(for: request)
         XCTAssertEqual((selection as? HTTPURLResponse)?.statusCode, 200)
         XCTAssertEqual(curation.totalSelectedCount, 1)
-        request.url = URL(string: "http://127.0.0.1:8768/api/create")!
+        request.url = URL(string: "http://127.0.0.1:18768/api/create")!
         request.httpBody = Data("{}".utf8)
         let (createdData, created) = try await URLSession.shared.data(for: request)
         XCTAssertEqual((created as? HTTPURLResponse)?.statusCode, 200)
@@ -65,7 +65,7 @@ final class RemoteCurationServiceTests: XCTestCase {
         XCTAssertEqual((failedExport as? HTTPURLResponse)?.statusCode, 400)
         XCTAssertEqual(drafts.autosavedDraftCount, 2)
         let revision = try XCTUnwrap(drafts.remoteDraft(for: draftID)?.revision)
-        request.url = URL(string: "http://127.0.0.1:8768/api/draft")!
+        request.url = URL(string: "http://127.0.0.1:18768/api/draft")!
         request.httpMethod = "POST"
         request.httpBody = try JSONSerialization.data(withJSONObject: ["id": draftID.uuidString, "revision": revision, "title": "iPad", "markdown": "Edited"])
         let (_, saved) = try await URLSession.shared.data(for: request)

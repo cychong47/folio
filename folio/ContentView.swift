@@ -89,6 +89,11 @@ struct ContentView: View {
                 .background(.ultraThinMaterial, in: RoundedRectangle(cornerRadius: 14))
             }
         }
+        .toolbar {
+            ToolbarItem(placement: .primaryAction) {
+                if !curating { SettingsGearButton() }
+            }
+        }
         .frame(minWidth: 800, minHeight: minimumWindowHeight)
         .background(
             WindowFrameResetter(

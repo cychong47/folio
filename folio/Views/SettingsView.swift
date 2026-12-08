@@ -35,23 +35,51 @@ private struct RemoteAccessTab: View {
     @EnvironmentObject private var settings: AppSettings
     @EnvironmentObject private var drafts: PostDraftStore
     @EnvironmentObject private var service: RemoteCurationService
+    @State private var address: String?
 
     var body: some View {
         VStack(alignment: .leading, spacing: 16) {
             Text("iPad access").font(.title2)
             Text("Run Photo Story while using the iPad. Access is through Tailscale Serve.")
             Text("Status: \(service.status)")
+            Text("Tailscale address").font(.headline)
+            if let address {
+                copyRow(address, label: "Copy address")
+            } else {
+                Text("No /photostory Tailscale Serve address found. Run the command below, then refresh.")
+                    .foregroundStyle(.secondary)
+            }
+            Button("Refresh address") { refreshAddress() }
+            Text("Tailscale setup command").font(.headline)
+            copyRow(TailscaleServeAddress.command, label: "Copy command")
             if !service.accessCode.isEmpty {
                 Text("Access code").font(.headline)
-                Text(service.accessCode).textSelection(.enabled).font(.system(.body, design: .monospaced))
-                Text("On the Mac, run: tailscale serve --bg http://127.0.0.1:8768")
-                    .textSelection(.enabled)
+                copyRow(service.accessCode, label: "Copy access code")
                 Button("Stop service") { service.stop() }
             } else {
                 Button("Start service") { service.start(settings: settings, drafts: drafts) }
             }
             Spacer()
         }.padding(24).frame(maxWidth: .infinity, maxHeight: .infinity, alignment: .topLeading)
+            .onAppear { refreshAddress() }
+    }
+
+    private func copyRow(_ value: String, label: String) -> some View {
+        HStack(alignment: .top) {
+            Text(value).textSelection(.enabled).font(.system(.body, design: .monospaced))
+                .frame(maxWidth: .infinity, alignment: .leading)
+            Button(label) {
+                NSPasteboard.general.clearContents()
+                NSPasteboard.general.setString(value, forType: .string)
+            }
+        }
+    }
+
+    private func refreshAddress() {
+        DispatchQueue.global(qos: .utility).async {
+            let result = TailscaleServeAddress.current()
+            DispatchQueue.main.async { address = result }
+        }
     }
 }
 
