@@ -121,36 +121,23 @@ final class UpdateChecker: ObservableObject {
         }
         state = .downloading
         do {
-            let (zipURL, _) = try await URLSession.shared.download(from: url)
-
-            // Extract on a background thread so the main thread stays free
-            let extractDir = FileManager.default.temporaryDirectory
-                .appendingPathComponent("PhotologUpdateExtract", isDirectory: true)
-
-            let appURL: URL? = await Task.detached {
-                try? FileManager.default.removeItem(at: extractDir)
-                try? FileManager.default.createDirectory(at: extractDir,
-                                                          withIntermediateDirectories: true)
-                let unzip = Process()
-                unzip.executableURL = URL(fileURLWithPath: "/usr/bin/unzip")
-                unzip.arguments = ["-o", zipURL.path, "-d", extractDir.path]
-                unzip.standardOutput = FileHandle.nullDevice
-                unzip.standardError = FileHandle.nullDevice
-                guard (try? unzip.run()) != nil else { return nil }
-                unzip.waitUntilExit()
-                guard unzip.terminationStatus == 0 else { return nil }
-
-                let contents = (try? FileManager.default.contentsOfDirectory(
-                    at: extractDir, includingPropertiesForKeys: nil)) ?? []
-                return contents.first { $0.pathExtension == "app" }
-            }.value
-
-            if let appURL {
-                state = .readyToInstall(newAppURL: appURL)
-            } else {
-                // Extraction failed — fall back to manual: open the zip with Archive Utility
-                NSWorkspace.shared.open(zipURL)
-                state = .error("Could not extract the update automatically. The archive has been opened for manual install.")
+            let (downloadURL, response) = try await URLSession.shared.download(from: url)
+            try UpdateArchiveExtractor.validate(response: response)
+            // URLSession owns its temporary file. Copy it before yielding to another task.
+            let staging = FileManager.default.temporaryDirectory
+                .appendingPathComponent("PhotologUpdate-\(UUID().uuidString)", isDirectory: true)
+            try FileManager.default.createDirectory(at: staging, withIntermediateDirectories: true)
+            let archive = staging.appendingPathComponent("Photolog.zip")
+            do {
+                try FileManager.default.copyItem(at: downloadURL, to: archive)
+                let app = try await Task.detached {
+                    try UpdateArchiveExtractor.extract(archive: archive, into: staging)
+                }.value
+                try? FileManager.default.removeItem(at: archive)
+                state = .readyToInstall(newAppURL: app)
+            } catch {
+                try? FileManager.default.removeItem(at: staging)
+                throw error
             }
         } catch {
             state = .error(error.localizedDescription)

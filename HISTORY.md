@@ -4,6 +4,9 @@
 
 ## Released
 
+### v1.21.66
+- App update reliability — release archives contain the actual Mac app and a separately named CLI, and the updater checks downloads before extraction
+
 ### v1.21.65
 - Companion CLI — retrieve the remote access code, inspect versions and session statistics, and update the Mac app or CLI from releases
 
