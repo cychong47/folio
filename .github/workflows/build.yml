@@ -27,6 +27,9 @@ jobs:
       - name: Generate Xcode project
         run: /tmp/xcodegen_bin/xcodegen/bin/xcodegen generate --spec project.yml
 
+      - name: Test companion CLI updates
+        run: bash tests/companion-cli-update.test.sh
+
       - name: Build
         run: |
           xcodebuild \
@@ -41,6 +44,14 @@ jobs:
             CODE_SIGNING_REQUIRED=NO \
             CODE_SIGN_IDENTITY="" \
             build
+
+      - name: Build companion CLI
+        run: |
+          APP_PATH=$(find build -name "Photolog.app" -type d | head -1)
+          xcrun swiftc -swift-version 5 -target arm64-apple-macos13.0 Shared/RemoteRuntimeState.swift CLI/main.swift -o /tmp/photolog-arm64
+          xcrun swiftc -swift-version 5 -target x86_64-apple-macos13.0 Shared/RemoteRuntimeState.swift CLI/main.swift -o /tmp/photolog-x86_64
+          lipo -create /tmp/photolog-arm64 /tmp/photolog-x86_64 -output "$APP_PATH/Contents/MacOS/photolog"
+          codesign --force --sign - "$APP_PATH/Contents/MacOS/photolog"
 
       - name: Sign app with entitlements
         run: |
@@ -63,12 +74,16 @@ jobs:
           APP_PATH=$(find build -name "Photolog.app" -type d | head -1)
           echo "Found: $APP_PATH"
           ditto -c -k --keepParent "$APP_PATH" Photolog.zip
+          cp "$APP_PATH/Contents/MacOS/photolog" photolog
+          ditto -c -k photolog Photolog-CLI.zip
 
       - name: Upload artifact
         uses: actions/upload-artifact@v4
         with:
           name: Photolog-macOS
-          path: Photolog.zip
+          path: |
+            Photolog.zip
+            Photolog-CLI.zip
           retention-days: 30
 
       - name: Publish GitHub Release
@@ -78,9 +93,9 @@ jobs:
           VERSION=$(grep 'CFBundleShortVersionString' project.yml | head -1 | sed 's/.*"\(.*\)".*/\1/')
           TAG="v${VERSION}"
           if gh release view "$TAG" &>/dev/null; then
-            gh release upload "$TAG" Photolog.zip --clobber
+            gh release upload "$TAG" Photolog.zip Photolog-CLI.zip --clobber
           else
-            gh release create "$TAG" Photolog.zip \
+            gh release create "$TAG" Photolog.zip Photolog-CLI.zip \
               --title "Photolog ${TAG}" \
               --notes "Release ${TAG}" \
               --latest

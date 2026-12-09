@@ -4,6 +4,9 @@
 
 ## Released
 
+### v1.21.65
+- Companion CLI — retrieve the remote access code, inspect versions and session statistics, and update the Mac app or CLI from releases
+
 ### v1.21.64
 - Settings access and remote sharing — open Settings from the main and curation windows, copy connection details, and serve iPad access under /photostory/
 

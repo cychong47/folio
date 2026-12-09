@@ -14,20 +14,35 @@ final class RemoteCurationService: ObservableObject {
     private var busy = false
     nonisolated static let port: UInt16 = 8768
     private let listenPort: UInt16
+    private let runtimeStore: RemoteRuntimeStore?
+    private var runtimePublished = false
+    private var startedAt = Date()
+    private var successfulScans = 0
+    private var createdDrafts = 0
+    private var sessionTracker = RemoteSessionTracker()
+    private var runtimeTimer: Timer?
+    private var generation = UUID()
 
     convenience init() {
         self.init(curation: CurationStore())
     }
 
-    init(curation: CurationStore, port: UInt16 = RemoteCurationService.port) {
+    init(curation: CurationStore, port: UInt16 = RemoteCurationService.port, runtimeStore: RemoteRuntimeStore? = nil) {
         self.curation = curation
         self.listenPort = port
+        self.runtimeStore = runtimeStore ?? (port == Self.port ? RemoteRuntimeStore() : nil)
     }
 
     func start(settings: AppSettings, drafts: PostDraftStore) {
         guard server == nil else { return }
+        generation = UUID()
+        let currentGeneration = generation
         self.settings = settings
         self.drafts = drafts
+        startedAt = Date()
+        successfulScans = 0
+        createdDrafts = 0
+        sessionTracker = RemoteSessionTracker()
         accessCode = UUID().uuidString + UUID().uuidString
         do {
             let server = try RemoteHTTPServer(port: listenPort) { [weak self] request, reply in
@@ -40,10 +55,21 @@ final class RemoteCurationService: ObservableObject {
             status = "Starting"
             server.start { [weak self] state in
                 Task { @MainActor in
-                    guard let self else { return }
+                    guard let self, self.generation == currentGeneration else { return }
                     switch state {
-                    case .ready: self.status = "Running"
-                    case .failed(let error): self.status = "Failed: \(error.localizedDescription)"; self.server = nil; self.accessCode = ""
+                    case .ready:
+                        self.status = "Running"
+                        self.publishRuntimeState()
+                        self.runtimeTimer = Timer.scheduledTimer(withTimeInterval: 15, repeats: true) { [weak self] _ in
+                            Task { @MainActor in self?.publishRuntimeState() }
+                        }
+                    case .failed(let error):
+                        self.status = "Failed: \(error.localizedDescription)"
+                        self.runtimeTimer?.invalidate()
+                        self.runtimeTimer = nil
+                        if self.runtimePublished { self.runtimeStore?.remove(); self.runtimePublished = false }
+                        self.server = nil
+                        self.accessCode = ""
                     case .cancelled: self.status = "Stopped"
                     default: break
                     }
@@ -53,10 +79,40 @@ final class RemoteCurationService: ObservableObject {
     }
 
     func stop() {
+        generation = UUID()
+        runtimeTimer?.invalidate()
+        runtimeTimer = nil
+        if runtimePublished { runtimeStore?.remove(); runtimePublished = false }
         server?.stop()
         server = nil
         accessCode = ""
         status = "Stopped"
+    }
+
+    private func publishRuntimeState() {
+        guard status == "Running", let runtimeStore else { return }
+        let state = RemoteRuntimeState(
+            pid: ProcessInfo.processInfo.processIdentifier,
+            appVersion: Bundle.main.infoDictionary?["CFBundleShortVersionString"] as? String ?? "unknown",
+            appPath: Bundle.main.bundleURL.path,
+            accessCode: accessCode,
+            serviceStartedAt: startedAt,
+            savedDrafts: drafts?.autosavedDraftCount ?? 0,
+            currentEvents: curation.clusters.count,
+            currentPhotos: curation.clusters.reduce(0) { $0 + $1.assets.count },
+            successfulScans: successfulScans,
+            createdDrafts: createdDrafts,
+            totalSessions: sessionTracker.total,
+            sessions: sessionTracker.sessions.values.sorted { $0.startedAt < $1.startedAt }
+        )
+        do { try runtimeStore.write(state); runtimePublished = true }
+        catch { NSLog("[Photolog] Cannot write CLI runtime state: %@", error.localizedDescription) }
+    }
+
+    private func recordSession(_ request: RemoteHTTPServer.Request) {
+        guard let raw = request.headers["x-photo-story-session"], let id = UUID(uuidString: raw) else { return }
+        sessionTracker.record(tabID: id, at: Date())
+        publishRuntimeState()
     }
 
     private func json(_ object: Any, status: Int = 200) -> RemoteHTTPServer.Response {
@@ -75,6 +131,7 @@ final class RemoteCurationService: ObservableObject {
         let input = (try? JSONSerialization.jsonObject(with: request.body)) as? [String: Any] ?? [:]
         switch (request.method, request.path) {
         case ("GET", "/api/health"):
+            recordSession(request)
             reply(json(["status": "ok", "busy": busy]))
         case ("GET", "/api/events"):
             let events: [[String: Any]] = curation.clusters.map { cluster in
@@ -99,6 +156,8 @@ final class RemoteCurationService: ObservableObject {
             Task { @MainActor in
                 await curation.ingest(startDate: start, endDate: end)
                 busy = false
+                successfulScans += 1
+                publishRuntimeState()
             }
             reply(json(["started": true]))
         case ("POST", "/api/select"):
@@ -124,6 +183,8 @@ final class RemoteCurationService: ObservableObject {
             let date = curation.exportedPostDate ?? Date()
             let photos = ContentView.resolvedPhotos(from: body, postDate: date, settings: settings)
             let id = drafts.createDraft(markdown: body, date: date, photos: photos)
+            createdDrafts += 1
+            publishRuntimeState()
             reply(json(["id": id.uuidString]))
         case ("GET", "/api/drafts"):
             guard let drafts, let data = try? JSONEncoder().encode(drafts.remoteDrafts) else { reply(.text(500, "Drafts unavailable")); return }

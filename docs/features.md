@@ -12,6 +12,7 @@ description: Full feature list for Photolog — a native macOS app for creating 
 
 ## Content Authoring
 
+- **Companion CLI** — retrieve the remote access code, inspect app and CLI versions, view scan and browser-session statistics, and update the Mac app or standalone CLI
 - **Settings shortcuts and remote sharing** — open Settings from the main and curation windows, and copy the access code, setup command, and Tailscale address for the `/photostory/` interface
 - **Welcome action launcher** — the start window presents Drag Photos, New Post, Browse Posts, and Curate Photos as large icon tiles with labels below each symbol
 - **Compact welcome window** — the start window opens shorter around the large action tiles while editor, browse, and curation modes keep a roomier working minimum

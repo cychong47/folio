@@ -7,6 +7,7 @@ Drag photos from Photos.app or Finder, write a post in the split-view editor, an
 
 ## Features
 
+- **Companion CLI** — retrieve the remote access code, inspect app and CLI versions, view service statistics and browser sessions, and update either app from a remote shell
 - **Settings shortcuts and remote sharing** — open Settings from the main or curation window, copy the iPad access code and Tailscale address, and serve the interface under `/photostory/`
 - **iPad remote curation** — access the running Mac app over Tailscale to browse photo events, select photos, and create and edit shared drafts
 
@@ -160,6 +161,32 @@ rsync -av public/ user@server:/var/www/html/
 Keep Photolog open on the Mac and grant it Photos access. In **Settings → Remote**, start the service and copy its access code. The service listens only on `127.0.0.1:8768`; copy and run the Tailscale setup command shown in Remote settings to make it available at `/photostory/` on your private tailnet. Refresh the address in Remote settings, copy it, and open it in Safari on the iPad. Enter the access code, which changes whenever the service restarts.
 
 Choose a date range, scan, select photos from one or more events, and create a draft. Edit its title and Markdown on the iPad or resume it in the Mac app. Creating a draft exports its selected photos using the active blog profile; final post saving and publishing are performed in the Mac app. A single shared web curation session is supported. The page reports service loss after it loads; if the Mac service is stopped before the first visit, Safari displays its own connection error. To disable only this proxy, run `tailscale serve --https=443 --set-path=/photostory off`.
+
+### Companion CLI
+
+Download and install the standalone CLI on the Mac, including over SSH:
+
+```sh
+mkdir -p ~/.local/bin
+curl -fL https://github.com/cychong47/folio/releases/latest/download/Photolog-CLI.zip -o /tmp/Photolog-CLI.zip
+ditto -x -k /tmp/Photolog-CLI.zip ~/.local/bin
+chmod +x ~/.local/bin/photolog
+```
+
+Add `~/.local/bin` to your shell's `PATH`, or use the full path. The app release also includes the CLI at `Photolog.app/Contents/MacOS/photolog`; use a standalone copy for self-updates.
+
+```sh
+photolog version       # CLI and running or installed app versions
+photolog auth          # current remote access code
+photolog stats         # draft, scan, and session counts
+photolog sessions      # browser-tab sessions and estimated durations
+photolog update app    # download and replace the installed Mac app, then reopen it
+photolog update cli    # update the standalone CLI from the latest app release
+```
+
+Run these commands as the same macOS user who runs Photolog, including over SSH. The app must be updated and the Remote service started once from Settings before `auth`, `stats`, and `sessions` are available. When `photolog update app` detects an existing running remote service, it carries that enabled state forward. The app then remembers that the service was enabled and restarts it when it reopens. An older running version cannot supply its current code to the new CLI. The access code and runtime counters are kept in an owner-only local file while the service runs; no administrative endpoint is exposed on the web server. Do not share the code.
+
+Statistics cover saved drafts, events and photos in the current scan, and successful remote scans, remote-created drafts, and browser sessions since service start. Each authenticated browser tab sends heartbeats; a session is considered inactive after 45 seconds, and its estimated duration ends at its last heartbeat. Browser sleep or network loss can shorten that estimate. Counts reset when the service restarts, and at most 1,000 recent tab records are retained. Updates use the official GitHub release over HTTPS and verify the app bundle's identity and code-signature consistency; the project releases use ad-hoc signing rather than a verified publisher signature.
 
 ## Configuration Storage
 

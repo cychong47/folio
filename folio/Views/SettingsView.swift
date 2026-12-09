@@ -36,6 +36,7 @@ private struct RemoteAccessTab: View {
     @EnvironmentObject private var drafts: PostDraftStore
     @EnvironmentObject private var service: RemoteCurationService
     @State private var address: String?
+    @AppStorage("remoteServiceEnabled") private var remoteServiceEnabled = false
 
     var body: some View {
         VStack(alignment: .leading, spacing: 16) {
@@ -55,9 +56,9 @@ private struct RemoteAccessTab: View {
             if !service.accessCode.isEmpty {
                 Text("Access code").font(.headline)
                 copyRow(service.accessCode, label: "Copy access code")
-                Button("Stop service") { service.stop() }
+                Button("Stop service") { remoteServiceEnabled = false; service.stop() }
             } else {
-                Button("Start service") { service.start(settings: settings, drafts: drafts) }
+                Button("Start service") { remoteServiceEnabled = true; service.start(settings: settings, drafts: drafts) }
             }
             Spacer()
         }.padding(24).frame(maxWidth: .infinity, maxHeight: .infinity, alignment: .topLeading)

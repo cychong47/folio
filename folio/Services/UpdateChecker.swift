@@ -100,7 +100,7 @@ final class UpdateChecker: ObservableObject {
                 return
             }
             let assets = json["assets"] as? [[String: Any]] ?? []
-            let zipAsset = assets.first { ($0["name"] as? String)?.hasSuffix(".zip") == true }
+            let zipAsset = assets.first { ($0["name"] as? String) == "Photolog.zip" }
             let downloadURL = zipAsset?["browser_download_url"] as? String ?? ""
 
             let remoteVersion = tagName.hasPrefix("v") ? String(tagName.dropFirst()) : tagName

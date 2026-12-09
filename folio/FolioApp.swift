@@ -18,6 +18,7 @@ struct FolioApp: App {
     }
 
     @AppStorage(Constants.UserDefaultsKeys.lastSeenVersion) private var lastSeenVersion: String = ""
+    @AppStorage("remoteServiceEnabled") private var remoteServiceEnabled = false
     @State private var showWhatsNew = false
     @State private var showUpdatePopup = false
 
@@ -34,6 +35,9 @@ struct FolioApp: App {
                 .environmentObject(updateChecker)
                 .onAppear {
                     appDelegate.pendingPost = pendingPost
+                    if remoteServiceEnabled {
+                        remoteService.start(settings: settings, drafts: postDraftStore)
+                    }
                     if lastSeenVersion != currentVersion &&
                        WhatsNewView.hasContent(since: lastSeenVersion) {
                         showWhatsNew = true
