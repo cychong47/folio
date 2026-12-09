@@ -18,7 +18,7 @@ struct WelcomeView: View {
             Theme.background.ignoresSafeArea()
 
             VStack(spacing: 34) {
-                Text("Photolog")
+                Text("Photo Story")
                     .font(.largeTitle.weight(.semibold))
                     .foregroundStyle(.primary)
 
@@ -247,7 +247,7 @@ private struct PhotosAccessBanner: View {
         case .denied, .restricted:
             return "Photos access is denied. Enable it in System Settings → Privacy & Security → Photos to detect screenshot dates automatically."
         default:
-            return "Grant Photos access so Photolog can detect the correct date for screenshots and downloaded images."
+            return "Grant Photos access so Photo Story can detect the correct date for screenshots and downloaded images."
         }
     }
 

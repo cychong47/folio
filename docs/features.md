@@ -1,7 +1,7 @@
 ---
 layout: default
 title: Features
-description: Full feature list for Photolog — a native macOS app for creating Hugo blog posts from photos
+description: Full feature list for Photo Story — a native macOS app for creating Hugo blog posts from photos
 ---
 
 # Features
@@ -24,7 +24,7 @@ description: Full feature list for Photolog — a native macOS app for creating 
 - **Preview filename captions** — the post editor preview shows each media filename below its rendered image or video placeholder for editing reference only; captions are not written into the markdown file
 - **Autosaved post drafts** — separate editor-window drafts persist unsaved post metadata and selected photo references, then expose a Resume Draft action on the welcome screen after restart or update
 - **Post save confirmation** — successful Save keeps the editor visible, shows a dismissible auto-hiding confirmation, and clears the saved editor draft only after the editor window closes
-- **External editor live reload** — body text in the editor refreshes automatically when the post file is modified by an external editor (VSCode, Neovim, etc.); changes made by Photolog's own Save are excluded
+- **External editor live reload** — body text in the editor refreshes automatically when the post file is modified by an external editor (VSCode, Neovim, etc.); changes made by Photo Story’s own Save are excluded
 - **Live text + image preview** — typed text and photos rendered in sequence so you can see how captions relate to photos before publishing
 - **Hugo frontmatter auto-generation** — title, date (with time and timezone offset), categories, tags, and series written automatically at Save time
 - **Custom frontmatter fields** — define extra key/value pairs per profile (e.g. `author`, `description`, `og_image`) appended to every post's frontmatter
@@ -130,13 +130,13 @@ description: Full feature list for Photolog — a native macOS app for creating 
 - **`⌘N` — New Post** — start a blank text post from the welcome screen
 - **`⌘B` — Browse Posts** — open the post list from the welcome screen
 - **`⌘S` — Save** — save the current post (available in the editor)
-- **Check for Updates** — Photolog menu bar item; shows a popup with update status and a Download button when a new version is available
+- **Check for Updates** — Photo Story menu bar item; shows a popup with update status and a Download button when a new version is available
 
 ---
 
 ## App & Distribution
 
-- **Photolog branding** — app display name, build artifact, release packaging, and public documentation use the Photolog name
+- **Photo Story branding** — consistent app and command-line names while preserving existing settings and compatibility
 - **OTA updates** — Settings → Updates checks GitHub Releases; one-click download and install via Archive Utility
 - **Release Notes** — Settings → Updates links to the release notes page
 - **What's New sheet** — shown automatically on first launch of each new version; lists all changes since the last-seen version

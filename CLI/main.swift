@@ -2,7 +2,7 @@ import Foundation
 import AppKit
 import Darwin
 
-let cliVersion = "1.0.1"
+let cliVersion = "1.0.2"
 
 enum CLIError: LocalizedError {
     case message(String)
@@ -141,14 +141,14 @@ func installedAppURL() throws -> URL {
         .filter { !$0.isTerminated }.compactMap(\.bundleURL)
     let paths = Set(running.map { $0.standardizedFileURL.path })
     guard paths.count <= 1 else {
-        throw CLIError.message("Multiple Photolog app installations are running; quit the extra instance before updating.")
+        throw CLIError.message("Multiple Photo Story app installations are running; quit the extra instance before updating.")
     }
     return running.first ?? NSWorkspace.shared.urlForApplication(withBundleIdentifier: "com.folio.app")
         ?? URL(fileURLWithPath: "/Applications/Photolog.app")
 }
 
 func update(_ kind: String) throws {
-    guard kind == "app" || kind == "cli" else { throw CLIError.message("Use: photolog update app|cli") }
+    guard kind == "app" || kind == "cli" else { throw CLIError.message("Use: photostory update app|cli") }
     let (app, directory) = try downloadRelease()
     defer { try? FileManager.default.removeItem(at: directory) }
     let fm = FileManager.default
@@ -164,7 +164,7 @@ func update(_ kind: String) throws {
         if let testAppPath { destination = URL(fileURLWithPath: testAppPath) }
         else { destination = try installedAppURL() }
         guard destination.pathExtension == "app", Bundle(url: destination)?.bundleIdentifier == "com.folio.app" else {
-            throw CLIError.message("Installed Photolog app not found.")
+            throw CLIError.message("Installed Photo Story app not found.")
         }
         if let current = Bundle(url: destination)?.infoDictionary?["CFBundleShortVersionString"] as? String,
            let available = Bundle(url: app)?.infoDictionary?["CFBundleShortVersionString"] as? String,
@@ -230,6 +230,17 @@ func update(_ kind: String) throws {
     if (try? fm.removeItem(at: backup)) == nil {
         FileHandle.standardError.write(Data("Previous version retained at \(backup.path)\n".utf8))
     }
+    if kind == "cli" {
+        let aliasName = destination.lastPathComponent == "photolog" ? "photostory" :
+            (destination.lastPathComponent == "photostory" ? "photolog" : nil)
+        if let aliasName {
+            let alias = parent.appendingPathComponent(aliasName)
+            if !fm.fileExists(atPath: alias.path), (try? fm.destinationOfSymbolicLink(atPath: alias.path)) == nil {
+                do { try fm.createSymbolicLink(atPath: alias.path, withDestinationPath: destination.lastPathComponent) }
+                catch { FileHandle.standardError.write(Data("Could not create \(aliasName) alias: \(error.localizedDescription)\n".utf8)) }
+            }
+        }
+    }
     print("Updated \(kind): \(destination.path)")
 }
 
@@ -260,7 +271,7 @@ do {
             print("\(session.id)  \(active ? "active" : "inactive")  started: \(session.startedAt)  last: \(session.lastSeenAt)  duration: ~\(seconds)s  heartbeats: \(session.heartbeats)")
         }
     case "update": try update(args.dropFirst().first ?? "")
-    case "help", "--help", "-h": print("Usage: photolog {version|auth|stats|sessions|update app|update cli}")
-    default: throw CLIError.message("Unknown command. Use photolog help.")
+    case "help", "--help", "-h": print("Usage: photostory {version|auth|stats|sessions|update app|update cli}")
+    default: throw CLIError.message("Unknown command. Use photostory help.")
     }
 } catch { fail(error.localizedDescription) }

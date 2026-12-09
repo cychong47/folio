@@ -1,8 +1,11 @@
-# Photolog — Change History
+# Photo Story — Change History
 
 ---
 
 ## Released
+
+### v1.21.68
+- Photo Story naming — consistent app and CLI names, with existing Photolog commands and data retained
 
 ### v1.21.67
 - Settings buttons and remote access — open Settings from the main and curation toolbars and use device-neutral remote access labels

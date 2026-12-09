@@ -1,4 +1,4 @@
-# Photolog
+# Photo Story
 
 A native macOS app for creating [Hugo](https://gohugo.io/) blog posts from photos.
 Drag photos from Photos.app or Finder, write a post in the split-view editor, and save directly to your Hugo site repo.
@@ -15,7 +15,7 @@ Drag photos from Photos.app or Finder, write a post in the split-view editor, an
 - **Welcome action launcher** — the start window presents Drag Photos, New Post, Browse Posts, and Curate Photos as large icon tiles for faster first-step selection
 - **Compact welcome window** — the start window opens shorter around the large action tiles while work modes keep a roomier editor-sized minimum
 - **Welcome window size restoration** — returning to or relaunching the welcome screen restores a compact size that still leaves room for the Photos access banner
-- **Photolog branding** — app display name, build artifact, and release packaging use the Photolog name
+- **Photo Story branding** — consistent app and CLI names with compatibility for existing Photolog installations
 - **Video file support** — drag `.mp4`, `.mov`, or `.webm` files from Finder; inserts a Hugo `{{< video >}}` shortcode and copies the file to the static directory on save
 - **EXIF date prefix** — filenames derived from `DateTimeOriginal` (e.g. `2026-03-05-IMG_1234.jpg`)
 - **EXIF timezone preservation** — photo curation and drag-and-drop import share the same EXIF parser for separated offsets, subsecond fields, and inline timezone offsets; curation prefers original/base Photos resources, shows selected-event timestamp and date-filter diagnostics, uses original metadata GPS as a fallback when PhotoKit omits location, trusts camera-local EXIF time when GPS is absent, supports a manual UTC offset for no-GPS/no-timezone Photos, and falls back to Photos' own date only when EXIF is missing or GPS-assumed EXIF conflicts with Photos
@@ -64,7 +64,7 @@ Drag photos from Photos.app or Finder, write a post in the split-view editor, an
 - **Photo date quick picks** — the compact Photos-library date range window shows Recent Posts as a drop-down menu beside Recent Photo Browses, so a post date or previous browse range can fill the date fields
 - **Smarter event suggestions** — event generation compares GPS movement against each event's running location center and caps auto-events at 4 hours so long photo chains do not merge a whole day
 - **Keyboard shortcuts** — `⌘N` New Post or Create Post in curation, `⌘E` Export Photos in curation, Space toggles curation photo selection, `⌘B` Browse Posts, `⌘K` Curate Photos, `⌘S` Save
-- **Check for Updates** — Photolog menu bar item; shows a popup with update status and a one-click Download button when a new version is available
+- **Check for Updates** — Photo Story menu bar item; shows a popup with update status and a one-click Download button when a new version is available
 - **OTA updates** — Settings → Updates downloads the app release, validates and extracts it, then offers installation and relaunch
 - **What's New sheet** — shown automatically on first launch of each new version; lists changes since the last-seen version
 
@@ -158,7 +158,7 @@ rsync -av public/ user@server:/var/www/html/
 
 ### iPad access over Tailscale
 
-Keep Photolog open on the Mac and grant it Photos access. In **Settings → Remote**, start the service and copy its access code. The service listens only on `127.0.0.1:8768`; copy and run the Tailscale setup command shown in Remote settings to make it available at `/photostory/` on your private tailnet. Refresh the address in Remote settings, copy it, and open it in Safari on the iPad. Enter the access code, which changes whenever the service restarts.
+Keep Photo Story open on the Mac and grant it Photos access. In **Settings → Remote**, start the service and copy its access code. The service listens only on `127.0.0.1:8768`; copy and run the Tailscale setup command shown in Remote settings to make it available at `/photostory/` on your private tailnet. Refresh the address in Remote settings, copy it, and open it in a browser. Enter the access code, which changes whenever the service restarts.
 
 Choose a date range, scan, select photos from one or more events, and create a draft. Edit its title and Markdown on the iPad or resume it in the Mac app. Creating a draft exports its selected photos using the active blog profile; final post saving and publishing are performed in the Mac app. A single shared web curation session is supported. The page reports service loss after it loads; if the Mac service is stopped before the first visit, Safari displays its own connection error. To disable only this proxy, run `tailscale serve --https=443 --set-path=/photostory off`.
 
@@ -168,22 +168,29 @@ Download and install the standalone CLI on the Mac, including over SSH:
 
 ```sh
 mkdir -p ~/.local/bin
-curl -fL https://github.com/cychong47/folio/releases/latest/download/photolog-cli -o ~/.local/bin/photolog
-chmod +x ~/.local/bin/photolog
+curl -fL https://github.com/cychong47/folio/releases/latest/download/photostory -o ~/.local/bin/photostory
+chmod +x ~/.local/bin/photostory
+test -e ~/.local/bin/photolog || ln -s photostory ~/.local/bin/photolog
 ```
 
-Add `~/.local/bin` to your shell's `PATH`, or use the full path. The app release also includes the CLI at `Photolog.app/Contents/MacOS/photolog-cli`; use a standalone copy for self-updates.
+Add `~/.local/bin` to your shell's `PATH`, or use the full path. Existing `photolog` commands continue to work. The app release also includes the CLI at `Photolog.app/Contents/MacOS/photolog-cli`; use a standalone copy for self-updates.
+
+If you already have `~/.local/bin/photolog`, add the new command without replacing it:
 
 ```sh
-photolog version       # CLI and running or installed app versions
-photolog auth          # current remote access code
-photolog stats         # draft, scan, and session counts
-photolog sessions      # browser-tab sessions and estimated durations
-photolog update app    # download and replace the installed Mac app, then reopen it
-photolog update cli    # update the standalone CLI from the latest app release
+test -e ~/.local/bin/photostory || ln -s photolog ~/.local/bin/photostory
 ```
 
-Run these commands as the same macOS user who runs Photolog, including over SSH. The app must be updated and the Remote service started once from Settings before `auth`, `stats`, and `sessions` are available. When `photolog update app` detects an existing running remote service, it carries that enabled state forward. The app then remembers that the service was enabled and restarts it when it reopens. An older running version cannot supply its current code to the new CLI. The access code and runtime counters are kept in an owner-only local file while the service runs; no administrative endpoint is exposed on the web server. Do not share the code.
+```sh
+photostory version       # CLI and running or installed app versions
+photostory auth          # current remote access code
+photostory stats         # draft, scan, and session counts
+photostory sessions      # browser-tab sessions and estimated durations
+photostory update app    # download and replace the installed Mac app, then reopen it
+photostory update cli    # update the standalone CLI from the latest app release
+```
+
+Run these commands as the same macOS user who runs Photo Story, including over SSH. The app must be updated and the Remote service started once from Settings before `auth`, `stats`, and `sessions` are available. When `photostory update app` detects an existing running remote service, it carries that enabled state forward. The app then remembers that the service was enabled and restarts it when it reopens. An older running version cannot supply its current code to the new CLI. The access code and runtime counters are kept in an owner-only local file while the service runs; no administrative endpoint is exposed on the web server. Do not share the code.
 
 Statistics cover saved drafts, events and photos in the current scan, and successful remote scans, remote-created drafts, and browser sessions since service start. Each authenticated browser tab sends heartbeats; a session is considered inactive after 45 seconds, and its estimated duration ends at its last heartbeat. Browser sleep or network loss can shorten that estimate. Counts reset when the service restarts, and at most 1,000 recent tab records are retained. Updates use the official GitHub release over HTTPS and verify the app bundle's identity and code-signature consistency; the project releases use ad-hoc signing rather than a verified publisher signature.
 

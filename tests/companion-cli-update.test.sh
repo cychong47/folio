@@ -5,6 +5,9 @@ test_dir=$(mktemp -d "${TMPDIR:-/tmp}/photolog-cli-test.XXXXXX")
 trap 'rm -rf "$test_dir"' EXIT
 mkdir -p "$test_dir/bin" "$test_dir/Photolog.app/Contents/MacOS"
 xcrun swiftc -swift-version 5 -D CLI_TESTING "$root/Shared/RemoteRuntimeState.swift" "$root/CLI/main.swift" -o "$test_dir/bin/photolog"
+ln -s photolog "$test_dir/bin/photostory"
+"$test_dir/bin/photostory" help | grep -q 'Usage: photostory'
+"$test_dir/bin/photolog" help | grep -q 'Usage: photostory'
 xcrun swiftc -swift-version 5 -target arm64-apple-macos13.0 "$root/Shared/RemoteRuntimeState.swift" "$root/CLI/main.swift" -o "$test_dir/arm64"
 xcrun swiftc -swift-version 5 -target x86_64-apple-macos13.0 "$root/Shared/RemoteRuntimeState.swift" "$root/CLI/main.swift" -o "$test_dir/x86_64"
 lipo -create "$test_dir/arm64" "$test_dir/x86_64" -output "$test_dir/photolog"
@@ -39,6 +42,10 @@ if PHOTOLOG_TEST_ARCHIVE="$test_dir/bad.zip" "$test_dir/bin/photolog" update cli
   echo 'invalid archive was accepted' >&2; exit 1
 fi
 cmp "$test_dir/bin/photolog" "$test_dir/original"
+mkdir "$test_dir/standalone"
+cp "$test_dir/original" "$test_dir/standalone/photolog"
+PHOTOLOG_TEST_ARCHIVE="$test_dir/valid.zip" "$test_dir/standalone/photolog" update cli
+test "$(readlink "$test_dir/standalone/photostory")" = 'photolog'
 PHOTOLOG_TEST_ARCHIVE="$test_dir/valid.zip" "$test_dir/bin/photolog" update cli
 cmp "$test_dir/bin/photolog" "$test_dir/Photolog.app/Contents/MacOS/photolog-cli"
 echo 'App rollback and update, CLI update, and invalid-archive preservation passed'

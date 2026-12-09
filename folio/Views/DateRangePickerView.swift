@@ -172,7 +172,7 @@ struct DateRangePickerView: View {
                         .foregroundStyle(.secondary)
                     Text("Photos Access Required")
                         .font(.headline)
-                    Text("Photolog needs access to your photo library to curate photos by date.")
+                    Text("Photo Story needs access to your photo library to curate photos by date.")
                         .font(.callout)
                         .foregroundStyle(.secondary)
                         .multilineTextAlignment(.center)

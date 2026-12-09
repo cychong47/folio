@@ -12,7 +12,7 @@ enum UpdateArchiveExtractor {
             case .httpStatus(let status): return "Update download failed (HTTP \(status))."
             case .invalidResponse: return "Update download returned an invalid response."
             case .extraction(let detail): return "Could not extract the update: \(detail)"
-            case .invalidApp: return "The update archive does not contain a valid Photolog app."
+            case .invalidApp: return "The update archive does not contain a valid Photo Story app."
             }
         }
     }

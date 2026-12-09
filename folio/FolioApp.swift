@@ -87,7 +87,7 @@ struct FolioApp: App {
         }
         .commands {
             CommandGroup(replacing: .appInfo) {
-                Button("About Photolog") {
+                Button("About Photo Story") {
                     let version = Bundle.main.infoDictionary?["CFBundleShortVersionString"] as? String ?? ""
                     NSApp.orderFrontStandardAboutPanel(options: [
                         .applicationVersion: version,

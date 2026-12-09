@@ -41,7 +41,7 @@ private struct RemoteAccessTab: View {
     var body: some View {
         VStack(alignment: .leading, spacing: 16) {
             Text("Remote access").font(.title2)
-            Text("Keep Photolog running on this Mac. Connect from another device through Tailscale Serve.")
+            Text("Keep Photo Story running on this Mac. Connect from another device through Tailscale Serve.")
             Text("Status: \(service.status)")
             Text("Tailscale address").font(.headline)
             if let address {
@@ -817,7 +817,7 @@ private struct UpdatesTab: View {
         case .upToDate:
             HStack(spacing: 8) {
                 Image(systemName: "checkmark.circle.fill").foregroundStyle(.green)
-                Text("Photolog is up to date.")
+                Text("Photo Story is up to date.")
                 Button("Check Again") { checker.checkForUpdates() }
                     .buttonStyle(.plain)
                     .foregroundStyle(Theme.accent)
@@ -853,7 +853,7 @@ private struct UpdatesTab: View {
                     Image(systemName: "checkmark.circle.fill").foregroundStyle(Theme.accent)
                     Text("Update ready to install").fontWeight(.medium)
                 }
-                Text("Photolog will quit, replace itself, and reopen automatically.")
+                Text("Photo Story will quit, replace itself, and reopen automatically.")
                     .font(.callout)
                     .foregroundStyle(.secondary)
                     .fixedSize(horizontal: false, vertical: true)

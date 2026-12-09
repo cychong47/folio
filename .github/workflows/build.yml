@@ -81,6 +81,7 @@ jobs:
           echo "Found: $APP_PATH"
           ditto -c -k --keepParent "$APP_PATH" Photolog.zip
           cp "$APP_PATH/Contents/MacOS/photolog-cli" photolog-cli
+          cp photolog-cli photostory
           mkdir -p /tmp/photolog-release-check
           ditto -x -k Photolog.zip /tmp/photolog-release-check
           cmp "$APP_PATH/Contents/MacOS/Photolog" /tmp/photolog-release-check/Photolog.app/Contents/MacOS/Photolog
@@ -94,6 +95,7 @@ jobs:
           path: |
             Photolog.zip
             photolog-cli
+            photostory
           retention-days: 30
 
       - name: Publish GitHub Release
@@ -103,10 +105,10 @@ jobs:
           VERSION=$(grep 'CFBundleShortVersionString' project.yml | head -1 | sed 's/.*"\(.*\)".*/\1/')
           TAG="v${VERSION}"
           if gh release view "$TAG" &>/dev/null; then
-            gh release upload "$TAG" Photolog.zip photolog-cli --clobber
+            gh release upload "$TAG" Photolog.zip photolog-cli photostory --clobber
           else
-            gh release create "$TAG" Photolog.zip photolog-cli \
-              --title "Photolog ${TAG}" \
+            gh release create "$TAG" Photolog.zip photolog-cli photostory \
+              --title "Photo Story ${TAG}" \
               --notes "Release ${TAG}" \
               --latest
           fi

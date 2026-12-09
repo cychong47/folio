@@ -38,9 +38,9 @@ targets:
       path: folio/Info.plist
       properties:
         CFBundleIdentifier: com.folio.app
-        CFBundleName: Photolog
-        CFBundleDisplayName: Photolog
-        CFBundleShortVersionString: "1.21.67"
+        CFBundleName: Photo Story
+        CFBundleDisplayName: Photo Story
+        CFBundleShortVersionString: "1.21.68"
         CFBundleVersion: "2"
         LSMinimumSystemVersion: "13.0"
         NSPrincipalClass: NSApplication
@@ -48,7 +48,7 @@ targets:
           - CFBundleURLName: com.folio.app
             CFBundleURLSchemes:
               - folio
-        NSPhotoLibraryUsageDescription: "Photolog reads photo dates to set the correct date on your blog posts."
+        NSPhotoLibraryUsageDescription: "Photo Story reads photo dates to set the correct date on your blog posts."
     entitlements:
       path: folio/Folio.entitlements
       properties:
@@ -99,8 +99,8 @@ targets:
     info:
       path: FolioShareExtension/Info.plist
       properties:
-        CFBundleDisplayName: Photolog
-        CFBundleShortVersionString: "1.21.67"
+        CFBundleDisplayName: Photo Story
+        CFBundleShortVersionString: "1.21.68"
         CFBundleVersion: "2"
         NSExtension:
           NSExtensionAttributes:
