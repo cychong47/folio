@@ -17,6 +17,12 @@ Drag photos from Photos.app or Finder, write a post in the split-view editor, an
 
 <!-- AUTO-GENERATED below this line — edit HISTORY.md instead -->
 
+### v1.21.65
+
+- Companion CLI — retrieve the remote access code, inspect versions and session statistics, and update the Mac app or CLI from releases
+
+---
+
 ### v1.21.64
 
 - Settings access and remote sharing — open Settings from the main and curation windows, copy connection details, and serve iPad access under /photostory/
