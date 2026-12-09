@@ -17,6 +17,12 @@ Drag photos from Photos.app or Finder, write a post in the split-view editor, an
 
 <!-- AUTO-GENERATED below this line — edit HISTORY.md instead -->
 
+### v1.21.68
+
+- Photo Story naming — consistent app and CLI names, with existing Photolog commands and data retained
+
+---
+
 ### v1.21.67
 
 - Settings buttons and remote access — open Settings from the main and curation toolbars and use device-neutral remote access labels
