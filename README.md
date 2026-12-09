@@ -8,7 +8,7 @@ Drag photos from Photos.app or Finder, write a post in the split-view editor, an
 ## Features
 
 - **Companion CLI** — retrieve the remote access code, inspect app and CLI versions, view service statistics and browser sessions, and update either app from a remote shell
-- **Settings shortcuts and remote sharing** — open Settings from the main or curation window, copy the iPad access code and Tailscale address, and serve the interface under `/photostory/`
+- **Settings shortcuts and remote sharing** — open Settings from the main or curation toolbar, copy the iPad access code and Tailscale address, and serve the interface under `/photostory/`
 - **iPad remote curation** — access the running Mac app over Tailscale to browse photo events, select photos, and create and edit shared drafts
 
 - **Drag & drop from Photos.app or Finder** — uses `NSFilePromiseReceiver` to handle Photos.app drags

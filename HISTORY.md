@@ -4,6 +4,9 @@
 
 ## Released
 
+### v1.21.67
+- Settings buttons and remote access — open Settings from the main and curation toolbars and use device-neutral remote access labels
+
 ### v1.21.66
 - App update reliability — release archives contain the actual Mac app and a separately named CLI, and the updater checks downloads before extraction
 

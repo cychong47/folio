@@ -40,8 +40,8 @@ private struct RemoteAccessTab: View {
 
     var body: some View {
         VStack(alignment: .leading, spacing: 16) {
-            Text("iPad access").font(.title2)
-            Text("Run Photo Story while using the iPad. Access is through Tailscale Serve.")
+            Text("Remote access").font(.title2)
+            Text("Keep Photolog running on this Mac. Connect from another device through Tailscale Serve.")
             Text("Status: \(service.status)")
             Text("Tailscale address").font(.headline)
             if let address {
