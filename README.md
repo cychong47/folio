@@ -7,7 +7,7 @@ Drag photos from Photos.app or Finder, write a post in the split-view editor, an
 
 ## Features
 
-- **Companion CLI** — run `photostory` to retrieve the remote access code, inspect versions and browser sessions, and update either app from a remote shell
+- **Companion CLI** — run `photostory` to retrieve the remote access code, inspect versions and browser sessions, and update either app from a remote shell while retaining remote-service settings
 - **Settings shortcuts and remote sharing** — open Settings from the main or curation toolbar, copy the iPad access code and Tailscale address, and serve the interface under `/photostory/`
 - **iPad remote curation** — access the running Mac app over Tailscale to browse photo events, select photos, and create and edit shared drafts
 
@@ -191,6 +191,16 @@ photostory update cli    # update the standalone CLI from the latest app release
 ```
 
 Run these commands as the same macOS user who runs Photo Story, including over SSH. The app must be updated and the Remote service started once from Settings before `auth`, `stats`, and `sessions` are available. When `photostory update app` detects an existing running remote service, it carries that enabled state forward. The app then remembers that the service was enabled and restarts it when it reopens. An older running version cannot supply its current code to the new CLI. The access code and runtime counters are kept in an owner-only local file while the service runs; no administrative endpoint is exposed on the web server. Do not share the code.
+
+To update remotely, connect to the Mac through SSH on your tailnet, then run:
+
+```sh
+ssh <mac-user>@<mac-tailscale-hostname>
+photostory update app
+photostory auth
+```
+
+If `photostory` is not on your `PATH`, use `/Applications/Photolog.app/Contents/MacOS/photostory` instead. The update command asks the app to quit normally; if an open dialog prevents it from quitting, the update is cancelled and the installed app is preserved.
 
 Statistics cover saved drafts, events and photos in the current scan, and successful remote scans, remote-created drafts, and browser sessions since service start. Each authenticated browser tab sends heartbeats; a session is considered inactive after 45 seconds, and its estimated duration ends at its last heartbeat. Browser sleep or network loss can shorten that estimate. Counts reset when the service restarts, and at most 1,000 recent tab records are retained. Updates use the official GitHub release over HTTPS and verify the app bundle's identity and code-signature consistency; the project releases use ad-hoc signing rather than a verified publisher signature.
 

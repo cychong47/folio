@@ -12,7 +12,7 @@ description: Full feature list for Photo Story — a native macOS app for creati
 
 ## Content Authoring
 
-- **Companion CLI** — run the bundled `photostory` executable to retrieve the access code, inspect versions and session statistics, and update the Mac app or standalone CLI
+- **Companion CLI** — run the bundled `photostory` executable to retrieve the access code, inspect versions and session statistics, and update the Mac app or standalone CLI; app updates wait for a normal quit and retain remote-service settings
 - **Reliable app updates** — release downloads distinguish the Mac app from the companion CLI and validate the archive before installation
 - **Settings shortcuts and remote sharing** — open Settings from the main and curation toolbars, and copy the access code, setup command, and Tailscale address for the `/photostory/` interface
 - **Welcome action launcher** — the start window presents Drag Photos, New Post, Browse Posts, and Curate Photos as large icon tiles with labels below each symbol

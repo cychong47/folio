@@ -1,8 +1,9 @@
 import Foundation
 import AppKit
 import Darwin
+import CoreFoundation
 
-let cliVersion = "1.0.3"
+let cliVersion = "1.0.4"
 
 enum CLIError: LocalizedError {
     case message(String)
@@ -135,6 +136,18 @@ func remoteServiceIsRunning() -> Bool {
     return html.contains("<title>Photo Story</title>")
 }
 
+func waitForExit(_ applications: [NSRunningApplication], timeout: TimeInterval = 10) -> Bool {
+    let deadline = Date().addingTimeInterval(timeout)
+    repeat {
+        if applications.allSatisfy({ application in
+            application.isTerminated || (kill(application.processIdentifier, 0) == -1 && errno == ESRCH)
+        }) { return true }
+        // AppKit updates NSRunningApplication state through the run loop.
+        _ = RunLoop.current.run(mode: .default, before: Date().addingTimeInterval(0.1))
+    } while Date() < deadline
+    return false
+}
+
 func installedAppURL() throws -> URL {
     if let state = try? runtime() { return URL(fileURLWithPath: state.appPath) }
     let running = NSRunningApplication.runningApplications(withBundleIdentifier: "com.folio.app")
@@ -188,15 +201,17 @@ func update(_ kind: String) throws {
     try fm.copyItem(at: source, to: staged)
     if kind == "app" && testAppPath == nil {
         if remoteServiceIsRunning() {
-            UserDefaults(suiteName: "com.folio.app")?.set(true, forKey: "remoteServiceEnabled")
+            CFPreferencesSetAppValue("remoteServiceEnabled" as CFString, kCFBooleanTrue, "com.folio.app" as CFString)
+            guard CFPreferencesAppSynchronize("com.folio.app" as CFString) else {
+                throw CLIError.message("Could not preserve remote service settings; update cancelled.")
+            }
         }
         let running = NSRunningApplication.runningApplications(withBundleIdentifier: "com.folio.app")
             .filter { $0.bundleURL?.standardizedFileURL == destination.standardizedFileURL }
         for application in running {
             guard application.terminate() else { throw CLIError.message("Could not quit the Mac app.") }
         }
-        for _ in 0..<100 where running.contains(where: { !$0.isTerminated }) { Thread.sleep(forTimeInterval: 0.1) }
-        guard running.allSatisfy(\.isTerminated) else { throw CLIError.message("Mac app did not quit; update cancelled.") }
+        guard waitForExit(running) else { throw CLIError.message("Mac app did not quit; update cancelled. Check for an open dialog on the Mac.") }
     }
     do {
         try fm.moveItem(at: destination, to: backup)

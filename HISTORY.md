@@ -4,6 +4,9 @@
 
 ## Released
 
+### v1.21.70
+- CLI app updates — wait for the app to quit using its event loop and preserve remote-service settings without a UserDefaults suite warning
+
 ### v1.21.69
 - Bundled CLI name — use photostory for the app's CLI executable while retaining compatibility with older updaters
 
