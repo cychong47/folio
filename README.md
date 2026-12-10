@@ -7,7 +7,7 @@ Drag photos from Photos.app or Finder, write a post in the split-view editor, an
 
 ## Features
 
-- **Companion CLI** — retrieve the remote access code, inspect app and CLI versions, view service statistics and browser sessions, and update either app from a remote shell
+- **Companion CLI** — run `photostory` to retrieve the remote access code, inspect versions and browser sessions, and update either app from a remote shell
 - **Settings shortcuts and remote sharing** — open Settings from the main or curation toolbar, copy the iPad access code and Tailscale address, and serve the interface under `/photostory/`
 - **iPad remote curation** — access the running Mac app over Tailscale to browse photo events, select photos, and create and edit shared drafts
 
@@ -173,7 +173,7 @@ chmod +x ~/.local/bin/photostory
 test -e ~/.local/bin/photolog || ln -s photostory ~/.local/bin/photolog
 ```
 
-Add `~/.local/bin` to your shell's `PATH`, or use the full path. Existing `photolog` commands continue to work. The app release also includes the CLI at `Photolog.app/Contents/MacOS/photolog-cli`; use a standalone copy for self-updates.
+Add `~/.local/bin` to your shell's `PATH`, or use the full path. Existing `photolog` commands continue to work. The app release also includes the CLI at `Photolog.app/Contents/MacOS/photostory`; use a standalone copy for self-updates.
 
 If you already have `~/.local/bin/photolog`, add the new command without replacing it:
 

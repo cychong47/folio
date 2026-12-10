@@ -51,13 +51,14 @@ jobs:
           cp "$APP_PATH/Contents/MacOS/Photolog" /tmp/photolog-app-executable
           xcrun swiftc -swift-version 5 -target arm64-apple-macos13.0 Shared/RemoteRuntimeState.swift CLI/main.swift -o /tmp/photolog-arm64
           xcrun swiftc -swift-version 5 -target x86_64-apple-macos13.0 Shared/RemoteRuntimeState.swift CLI/main.swift -o /tmp/photolog-x86_64
-          lipo -create /tmp/photolog-arm64 /tmp/photolog-x86_64 -output "$APP_PATH/Contents/MacOS/photolog-cli"
+          lipo -create /tmp/photolog-arm64 /tmp/photolog-x86_64 -output "$APP_PATH/Contents/MacOS/photostory"
+          ln -s photostory "$APP_PATH/Contents/MacOS/photolog-cli"
           cmp /tmp/photolog-app-executable "$APP_PATH/Contents/MacOS/Photolog"
-          if cmp -s "$APP_PATH/Contents/MacOS/Photolog" "$APP_PATH/Contents/MacOS/photolog-cli"; then
+          if cmp -s "$APP_PATH/Contents/MacOS/Photolog" "$APP_PATH/Contents/MacOS/photostory"; then
             echo "App and CLI executables must be distinct" >&2
             exit 1
           fi
-          codesign --force --sign - "$APP_PATH/Contents/MacOS/photolog-cli"
+          codesign --force --sign - "$APP_PATH/Contents/MacOS/photostory"
 
       - name: Sign app with entitlements
         run: |
@@ -80,12 +81,13 @@ jobs:
           APP_PATH=$(find build -name "Photolog.app" -type d | head -1)
           echo "Found: $APP_PATH"
           ditto -c -k --keepParent "$APP_PATH" Photolog.zip
-          cp "$APP_PATH/Contents/MacOS/photolog-cli" photolog-cli
-          cp photolog-cli photostory
+          cp "$APP_PATH/Contents/MacOS/photostory" photostory
+          cp photostory photolog-cli
           mkdir -p /tmp/photolog-release-check
           ditto -x -k Photolog.zip /tmp/photolog-release-check
           cmp "$APP_PATH/Contents/MacOS/Photolog" /tmp/photolog-release-check/Photolog.app/Contents/MacOS/Photolog
           test -x /tmp/photolog-release-check/Photolog.app/Contents/MacOS/photolog-cli
+          test -x /tmp/photolog-release-check/Photolog.app/Contents/MacOS/photostory
           codesign --verify --deep --strict /tmp/photolog-release-check/Photolog.app
 
       - name: Upload artifact

@@ -4,6 +4,9 @@
 
 ## Released
 
+### v1.21.69
+- Bundled CLI name — use photostory for the app's CLI executable while retaining compatibility with older updaters
+
 ### v1.21.68
 - Photo Story naming — consistent app and CLI names, with existing Photolog commands and data retained
 

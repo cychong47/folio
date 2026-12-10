@@ -2,7 +2,7 @@ import Foundation
 import AppKit
 import Darwin
 
-let cliVersion = "1.0.2"
+let cliVersion = "1.0.3"
 
 enum CLIError: LocalizedError {
     case message(String)
@@ -173,7 +173,9 @@ func update(_ kind: String) throws {
             return
         }
     } else {
-        source = app.appendingPathComponent("Contents/MacOS/photolog-cli")
+        let currentCLI = app.appendingPathComponent("Contents/MacOS/photostory")
+        let legacyCLI = app.appendingPathComponent("Contents/MacOS/photolog-cli")
+        source = fm.isExecutableFile(atPath: currentCLI.path) ? currentCLI : legacyCLI
         destination = try executableURL()
         guard !destination.path.contains(".app/"), fm.isExecutableFile(atPath: source.path) else {
             throw CLIError.message("Install a standalone CLI copy before self-updating, and use a release containing the CLI.")

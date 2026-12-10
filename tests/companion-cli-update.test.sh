@@ -16,13 +16,14 @@ mkdir "$test_dir/unpacked"
 ditto -x -k "$test_dir/Photolog-CLI.zip" "$test_dir/unpacked"
 cmp "$test_dir/photolog" "$test_dir/unpacked/photolog"
 cp /usr/bin/true "$test_dir/Photolog.app/Contents/MacOS/Photolog"
-cp /usr/bin/true "$test_dir/Photolog.app/Contents/MacOS/photolog-cli"
+cp /usr/bin/true "$test_dir/Photolog.app/Contents/MacOS/photostory"
+ln -s photostory "$test_dir/Photolog.app/Contents/MacOS/photolog-cli"
 cat > "$test_dir/Photolog.app/Contents/Info.plist" <<'PLIST'
 <?xml version="1.0" encoding="UTF-8"?>
 <!DOCTYPE plist PUBLIC "-//Apple//DTD PLIST 1.0//EN" "http://www.apple.com/DTDs/PropertyList-1.0.dtd">
 <plist version="1.0"><dict><key>CFBundleIdentifier</key><string>com.folio.app</string><key>CFBundleName</key><string>Photolog</string><key>CFBundleExecutable</key><string>Photolog</string><key>CFBundlePackageType</key><string>APPL</string><key>CFBundleShortVersionString</key><string>99.0</string></dict></plist>
 PLIST
-codesign --force --sign - "$test_dir/Photolog.app/Contents/MacOS/photolog-cli" >/dev/null 2>&1
+codesign --force --sign - "$test_dir/Photolog.app/Contents/MacOS/photostory" >/dev/null 2>&1
 codesign --force --sign - "$test_dir/Photolog.app/Contents/MacOS/Photolog" >/dev/null 2>&1
 codesign --force --sign - "$test_dir/Photolog.app" >/dev/null 2>&1
 ditto -c -k --keepParent "$test_dir/Photolog.app" "$test_dir/valid.zip"
@@ -47,5 +48,5 @@ cp "$test_dir/original" "$test_dir/standalone/photolog"
 PHOTOLOG_TEST_ARCHIVE="$test_dir/valid.zip" "$test_dir/standalone/photolog" update cli
 test "$(readlink "$test_dir/standalone/photostory")" = 'photolog'
 PHOTOLOG_TEST_ARCHIVE="$test_dir/valid.zip" "$test_dir/bin/photolog" update cli
-cmp "$test_dir/bin/photolog" "$test_dir/Photolog.app/Contents/MacOS/photolog-cli"
+cmp "$test_dir/bin/photolog" "$test_dir/Photolog.app/Contents/MacOS/photostory"
 echo 'App rollback and update, CLI update, and invalid-archive preservation passed'
