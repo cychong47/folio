@@ -17,6 +17,12 @@ Drag photos from Photos.app or Finder, write a post in the split-view editor, an
 
 <!-- AUTO-GENERATED below this line — edit HISTORY.md instead -->
 
+### v1.21.69
+
+- Bundled CLI name — use photostory for the app's CLI executable while retaining compatibility with older updaters
+
+---
+
 ### v1.21.68
 
 - Photo Story naming — consistent app and CLI names, with existing Photolog commands and data retained
