@@ -17,6 +17,12 @@ Drag photos from Photos.app or Finder, write a post in the split-view editor, an
 
 <!-- AUTO-GENERATED below this line — edit HISTORY.md instead -->
 
+### v1.21.70
+
+- CLI app updates — wait for the app to quit using its event loop and preserve remote-service settings without a UserDefaults suite warning
+
+---
+
 ### v1.21.69
 
 - Bundled CLI name — use photostory for the app's CLI executable while retaining compatibility with older updaters
