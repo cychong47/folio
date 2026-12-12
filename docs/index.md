@@ -17,6 +17,12 @@ Drag photos from Photos.app or Finder, write a post in the split-view editor, an
 
 <!-- AUTO-GENERATED below this line — edit HISTORY.md instead -->
 
+### v1.21.72
+
+- Release Notes link — open the GitHub Pages site at its renamed PhotoStory address
+
+---
+
 ### v1.21.71
 
 - GitHub repository rename — use PhotoStory release and issue URLs while retaining compatibility with the former repository path
