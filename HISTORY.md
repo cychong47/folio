@@ -4,6 +4,9 @@
 
 ## Released
 
+### v1.21.72
+- Release Notes link — open the GitHub Pages site at its renamed PhotoStory address
+
 ### v1.21.71
 - GitHub repository rename — use PhotoStory release and issue URLs while retaining compatibility with the former repository path
 

@@ -788,7 +788,7 @@ private struct UpdatesTab: View {
                 Text("Release Notes")
                     .frame(width: 150, alignment: .trailing)
                     .foregroundStyle(.secondary)
-                Link("cychong47.github.io/folio", destination: URL(string: "https://cychong47.github.io/folio")!)
+                Link("cychong47.github.io/PhotoStory", destination: URL(string: "https://cychong47.github.io/PhotoStory/")!)
                     .padding(.leading, 12)
             }
 
