@@ -3,7 +3,7 @@ import AppKit
 import Darwin
 import CoreFoundation
 
-let cliVersion = "1.0.4"
+let cliVersion = "1.0.5"
 
 enum CLIError: LocalizedError {
     case message(String)
@@ -93,8 +93,14 @@ func downloadRelease() throws -> (URL, URL) {
     }
 }
 
+func isOfficialReleaseURL(_ url: URL) -> Bool {
+    url.scheme == "https" && url.host == "github.com" &&
+        ["/cychong47/PhotoStory/releases/download/", "/cychong47/folio/releases/download/"]
+            .contains(where: { url.path.hasPrefix($0) })
+}
+
 func fetchOfficialArchive(to zip: URL) throws {
-        var request = URLRequest(url: URL(string: "https://api.github.com/repos/cychong47/folio/releases/latest")!)
+        var request = URLRequest(url: URL(string: "https://api.github.com/repos/cychong47/PhotoStory/releases/latest")!)
         request.setValue("application/vnd.github+json", forHTTPHeaderField: "Accept")
         request.setValue("Photolog-CLI", forHTTPHeaderField: "User-Agent")
         let (metadata, response) = try synchronousRequest(request)
@@ -103,8 +109,7 @@ func fetchOfficialArchive(to zip: URL) throws {
               let assets = object["assets"] as? [[String: Any]],
               let asset = assets.first(where: { $0["name"] as? String == "Photolog.zip" }),
               let address = asset["browser_download_url"] as? String,
-              let url = URL(string: address), url.scheme == "https", url.host == "github.com",
-              url.path.hasPrefix("/cychong47/folio/releases/download/") else {
+              let url = URL(string: address), isOfficialReleaseURL(url) else {
             throw CLIError.message("Could not find the official Photolog.zip release.")
         }
         let (archive, downloadResponse) = try synchronousRequest(URLRequest(url: url))
@@ -264,6 +269,12 @@ func update(_ kind: String) throws {
 let args = Array(CommandLine.arguments.dropFirst())
 do {
     switch args.first ?? "help" {
+    #if CLI_TESTING
+    case "test-release-url":
+        guard let address = args.dropFirst().first, let url = URL(string: address), isOfficialReleaseURL(url) else {
+            throw CLIError.message("Untrusted release URL")
+        }
+    #endif
     case "version", "--version":
         print("CLI: \(cliVersion)")
         if let state = try? runtime() { print("Running app: \(state.appVersion) (\(state.appPath))") }

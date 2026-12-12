@@ -8,6 +8,11 @@ xcrun swiftc -swift-version 5 -D CLI_TESTING "$root/Shared/RemoteRuntimeState.sw
 ln -s photolog "$test_dir/bin/photostory"
 "$test_dir/bin/photostory" help | grep -q 'Usage: photostory'
 "$test_dir/bin/photolog" help | grep -q 'Usage: photostory'
+"$test_dir/bin/photostory" test-release-url https://github.com/cychong47/PhotoStory/releases/download/v1/Photolog.zip
+"$test_dir/bin/photostory" test-release-url https://github.com/cychong47/folio/releases/download/v1/Photolog.zip
+if "$test_dir/bin/photostory" test-release-url https://github.com/other/PhotoStory/releases/download/v1/Photolog.zip >/dev/null 2>&1; then
+  echo 'untrusted release URL was accepted' >&2; exit 1
+fi
 xcrun swiftc -swift-version 5 -target arm64-apple-macos13.0 "$root/Shared/RemoteRuntimeState.swift" "$root/CLI/main.swift" -o "$test_dir/arm64"
 xcrun swiftc -swift-version 5 -target x86_64-apple-macos13.0 "$root/Shared/RemoteRuntimeState.swift" "$root/CLI/main.swift" -o "$test_dir/x86_64"
 lipo -create "$test_dir/arm64" "$test_dir/x86_64" -output "$test_dir/photolog"

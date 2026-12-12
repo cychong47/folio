@@ -4,6 +4,9 @@
 
 ## Released
 
+### v1.21.71
+- GitHub repository rename — use PhotoStory release and issue URLs while retaining compatibility with the former repository path
+
 ### v1.21.70
 - CLI app updates — wait for the app to quit using its event loop and preserve remote-service settings without a UserDefaults suite warning
 
@@ -485,4 +488,4 @@
 
 ## Upcoming
 
-See open issues at https://github.com/cychong47/folio/issues
+See open issues at https://github.com/cychong47/PhotoStory/issues

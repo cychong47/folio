@@ -65,7 +65,7 @@ Drag photos from Photos.app or Finder, write a post in the split-view editor, an
 - **Smarter event suggestions** — event generation compares GPS movement against each event's running location center and caps auto-events at 4 hours so long photo chains do not merge a whole day
 - **Keyboard shortcuts** — `⌘N` New Post or Create Post in curation, `⌘E` Export Photos in curation, Space toggles curation photo selection, `⌘B` Browse Posts, `⌘K` Curate Photos, `⌘S` Save
 - **Check for Updates** — Photo Story menu bar item; shows a popup with update status and a one-click Download button when a new version is available
-- **OTA updates** — Settings → Updates downloads the app release, validates and extracts it, then offers installation and relaunch
+- **OTA updates** — Settings → Updates downloads the PhotoStory repository's app release, validates and extracts it, then offers installation and relaunch
 - **What's New sheet** — shown automatically on first launch of each new version; lists changes since the last-seen version
 
 ---
@@ -168,7 +168,7 @@ Download and install the standalone CLI on the Mac, including over SSH:
 
 ```sh
 mkdir -p ~/.local/bin
-curl -fL https://github.com/cychong47/folio/releases/latest/download/photostory -o ~/.local/bin/photostory
+curl -fL https://github.com/cychong47/PhotoStory/releases/latest/download/photostory -o ~/.local/bin/photostory
 chmod +x ~/.local/bin/photostory
 test -e ~/.local/bin/photolog || ln -s photostory ~/.local/bin/photolog
 ```
